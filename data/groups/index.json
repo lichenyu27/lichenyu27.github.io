@@ -6,7 +6,10 @@
     },
     "2": {
       "name": "山阴豫才",
-      "hasContent": false
+      "hasContent": true,
+      "hasAudio": false,
+      "count": 2,
+      "updatedAt": "2026-12-19T13:24:38+08:00"
     },
     "3": {
       "name": "自愿放弃",
