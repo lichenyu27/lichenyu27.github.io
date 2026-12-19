@@ -491,36 +491,41 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if(sc) u.searchParams.set('sharecode', sc);
     return u.pathname + u.search;
   }
-  async function fetchIndex(){
+  async function fetchTimed(url, ms){
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms || 4500);
     try{
-      const r = await fetch('data/groups/index.json?ts=' + Date.now(), {cache:'no-store'});
+      return await fetch(url, {cache:'no-store', signal: ctrl.signal});
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  async function fetchIndex(){
+    // 先问后端，保证删除/修改后状态立即一致（GitHub Pages 静态文件会滞后一个构建周期）
+    try{
+      const r = await fetchTimed(api('/api/index'));
       if(r.ok){ const d = await r.json(); if(d && d.groups) return d; }
     }catch(e){}
     try{
-      const r = await fetch(api('/api/index'), {cache:'no-store'});
+      const r = await fetchTimed('data/groups/index.json?ts=' + Date.now());
       if(r.ok){ const d = await r.json(); if(d && d.groups) return d; }
     }catch(e){}
     return {groups:{}};
   }
   async function fetchGroup(n){
     try{
-      const r = await fetch('data/groups/' + n + '.json?ts=' + Date.now(), {cache:'no-store'});
+      const r = await fetchTimed(api('/api/group/' + n));
       if(r.ok) return await r.json();
+      if(r.status === 404) return null;
     }catch(e){}
     try{
-      const r = await fetch(api('/api/group/' + n), {cache:'no-store'});
+      const r = await fetchTimed('data/groups/' + n + '.json?ts=' + Date.now());
       if(r.ok) return await r.json();
     }catch(e){}
     return null;
   }
 
   async function fetchGroupFresh(n){
-    // 上传页需要最新状态：先问后端，后端不可达时再退回静态文件
-    try{
-      const r = await fetch(api('/api/group/' + n), {cache:'no-store'});
-      if(r.ok) return await r.json();
-      if(r.status === 404) return null;
-    }catch(e){}
     return fetchGroup(n);
   }
 
@@ -913,7 +918,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   }
 
   /* ==================== 启动 ==================== */
-  if(isUploadMode) initUpload();
+  if(viewGroup === 4 && !qs.has('upload')){
+    const u = new URL('group4.html', location.href);
+    u.search = location.search;
+    u.hash = '';
+    location.replace(u.toString());
+  } else if(isUploadMode) initUpload();
   else initView(viewGroup);
 })();
 </script>

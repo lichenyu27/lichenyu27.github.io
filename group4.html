@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数探餐盘，食悟成长 · 菜品营养动画</title>
+<meta name="theme-color" content="#F3E8D2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FBF4E6' stroke='%23D5512D' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%236E8C49' stroke-width='4' stroke-dasharray='8 6'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23E7A23C'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#F3E8D2;
+  --bg-2:#FBF4E6;
+  --paper:#FFFBF1;
+  --ink:#3B2E22;
+  --ink-2:#6B5947;
+  --ink-3:#958270;
+  --tomato:#D5512D;
+  --tomato-dark:#B8431F;
+  --tomato-soft:#F8DDD0;
+  --carrot:#E7A23C;
+  --carrot-soft:#FBEBCF;
+  --olive:#6E8C49;
+  --olive-soft:#E1EAD0;
+  --line:rgba(92,69,44,.14);
+  --shadow:0 24px 60px rgba(100,72,38,.2);
+  --shadow-sm:0 10px 26px rgba(100,72,38,.1);
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  --ease:cubic-bezier(.22,.9,.28,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--sans);color:var(--ink);min-height:100svh;
+  background-color:#F3E8D2;
+  background-image:
+    radial-gradient(circle at 10% 6%, rgba(255,255,255,.75), transparent 34%),
+    radial-gradient(circle at 92% 12%, rgba(231,162,60,.26), transparent 34%),
+    radial-gradient(circle at 6% 86%, rgba(110,140,73,.18), transparent 36%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  display:flex;align-items:center;justify-content:center;padding:14px;overflow:hidden;
+}
+button{font-family:inherit;color:inherit}
+svg{display:block}
+::selection{background:var(--tomato);color:#fff}
+
+/* ============ 外壳 ============ */
+.app{
+  position:relative;width:min(1300px,100%);height:min(880px,calc(100svh - 28px));min-height:620px;
+  display:grid;grid-template-columns:246px minmax(0,1fr);
+  background:rgba(255,251,241,.8);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(92,69,44,.14);border-radius:32px;overflow:hidden;
+  box-shadow:0 34px 80px rgba(96,68,34,.22),inset 0 1px 0 rgba(255,255,255,.65);
+}
+
+/* ============ 侧边栏 ============ */
+.sidebar{
+  position:relative;display:flex;flex-direction:column;min-height:0;
+  background:linear-gradient(180deg,#3B2E22 0%,#493728 58%,#372A1F 100%);
+  color:#FBF4E6;padding:20px 14px 14px;overflow:hidden;z-index:30;
+  transition:transform .45s var(--ease);
+}
+.sidebar::before{content:"";position:absolute;left:-70px;bottom:-90px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(231,162,60,.28),transparent 68%);pointer-events:none}
+.sidebar::after{content:"";position:absolute;right:-60px;top:-70px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(110,140,73,.24),transparent 68%);pointer-events:none}
+.side-brand{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:2px 8px 16px;border-bottom:1px solid rgba(251,244,230,.12)}
+.brand-mark{width:38px;height:38px;border-radius:50%;background:rgba(255,251,241,.06);border:1.5px solid var(--carrot);display:grid;place-items:center;flex:none;animation:spin 24s linear infinite}
+.brand-mark svg{width:22px;height:22px;color:#E7A23C}
+@keyframes spin{to{transform:rotate(360deg)}}
+.side-brand b{display:block;font-family:var(--serif);font-size:1.02rem;letter-spacing:.04em;line-height:1.3}
+.side-brand small{display:block;font-size:.62rem;letter-spacing:.14em;color:rgba(251,244,230,.48);margin-top:1px}
+.side-label{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;margin:16px 8px 8px;font-size:.66rem;letter-spacing:.2em;color:rgba(251,244,230,.45);font-weight:700}
+.side-label em{font-style:normal;background:rgba(231,162,60,.2);color:#E7B978;padding:1px 8px;border-radius:999px;letter-spacing:.06em;font-size:.62rem}
+.group-list{position:relative;z-index:1;list-style:none;display:flex;flex-direction:column;gap:4px;overflow-y:auto;flex:1;padding:2px 2px 6px;scrollbar-width:thin;scrollbar-color:rgba(251,244,230,.2) transparent}
+.group-item{display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:14px;cursor:pointer;border:1px solid transparent;color:rgba(251,244,230,.72);transition:background .3s,border-color .3s,transform .3s var(--ease)}
+.group-item:hover{background:rgba(251,244,230,.08);transform:translateX(2px)}
+.g-num{width:26px;height:26px;border-radius:9px;background:rgba(251,244,230,.08);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:.8rem;color:rgba(251,244,230,.55);flex:none}
+.g-info{min-width:0;flex:1}
+.g-info b{display:block;font-size:.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.g-info small{display:block;font-size:.64rem;color:rgba(251,244,230,.42);margin-top:1px;letter-spacing:.02em}
+.group-item.active{background:linear-gradient(135deg,rgba(231,162,60,.3),rgba(213,81,45,.28));border-color:rgba(231,162,60,.5);color:#FFF8EC;box-shadow:0 10px 22px rgba(0,0,0,.22)}
+.group-item.active .g-num{background:linear-gradient(135deg,#E7A23C,#D5512D);color:#fff}
+.group-item.active .g-info b{font-weight:800}
+.group-item.active .g-info small{color:#F0CFA0}
+.g-eq{display:none;align-items:flex-end;gap:2px;height:14px;flex:none;margin-left:2px}
+.group-item.active .g-eq{display:inline-flex}
+.g-eq i{width:2.5px;border-radius:2px;background:#FFD9A2;height:40%;animation:eq .9s ease-in-out infinite}
+.g-eq i:nth-child(2){height:100%;animation-delay:-.35s}
+.g-eq i:nth-child(3){height:65%;animation-delay:-.6s}
+body:not(.playing) .g-eq i,body:not(.playing) .mini-eq i,body:not(.playing) .s0-wave i{animation-play-state:paused}
+@keyframes eq{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+.g-lock{width:13px;height:13px;color:rgba(251,244,230,.28);flex:none}
+.side-foot{position:relative;z-index:1;margin-top:10px;padding:10px 9px 2px;border-top:1px solid rgba(251,244,230,.12);display:flex;align-items:center;justify-content:space-between;font-size:.64rem;color:rgba(251,244,230,.45);letter-spacing:.04em}
+.side-foot b{display:inline-flex;align-items:center;gap:5px;color:#E7B978;font-weight:800;letter-spacing:.08em;background:rgba(231,162,60,.16);border-radius:999px;padding:2px 8px;font-size:.6rem}
+.side-foot b i{width:5px;height:5px;border-radius:50%;background:#E7A23C;display:inline-block}
+
+/* ============ 主区 ============ */
+.player{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;padding:16px 24px 16px;gap:12px}
+.topbar{display:flex;align-items:center;gap:12px;flex:none;min-width:0}
+.menu-btn{display:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--paper);align-items:center;justify-content:center;cursor:pointer;color:var(--ink-2);flex:none}
+.menu-btn svg{width:20px;height:20px}
+.now-wrap{min-width:0;flex:1}
+.now-label{display:flex;align-items:center;gap:6px;font-size:.62rem;font-weight:800;letter-spacing:.2em;color:var(--tomato);line-height:1.4}
+.now-label i{width:6px;height:6px;border-radius:50%;background:var(--tomato);box-shadow:0 0 0 0 rgba(213,81,45,.5);animation:pulse 2s infinite}
+body.playing .now-label i{animation-duration:1.2s}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(213,81,45,.45)}70%{box-shadow:0 0 0 8px rgba(213,81,45,0)}100%{box-shadow:0 0 0 0 rgba(213,81,45,0)}}
+.now-title{font-family:var(--serif);font-weight:700;font-size:1.18rem;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.top-chips{display:flex;align-items:center;gap:8px;flex:none}
+.chip-group{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(110,140,73,.14);border:1px solid rgba(110,140,73,.28);color:#4E6B35;font-size:.74rem;font-weight:700;white-space:nowrap}
+.chip-group b{font-weight:800}
+.chip-beta{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;background:linear-gradient(135deg,#F5A93B,#E2672C);color:#FFFBF1;font-size:.62rem;font-weight:800;letter-spacing:.08em;box-shadow:0 4px 10px rgba(213,81,45,.2);white-space:nowrap}
+
+/* 中间两栏 */
+.main-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:18px}
+
+/* ============ 封面舞台 ============ */
+.cover{
+  position:relative;height:100%;width:100%;min-height:0;border-radius:26px;overflow:hidden;
+  background:linear-gradient(155deg,#FFF9EC,#F7E7C9);
+  border:1px solid rgba(92,69,44,.12);
+  box-shadow:0 22px 46px rgba(110,78,40,.2),inset 0 1px 0 rgba(255,255,255,.8);
+}
+.cover::after{content:"";position:absolute;inset:0;border-radius:26px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),inset 0 -40px 70px rgba(120,85,45,.06);pointer-events:none;z-index:6}
+.cover-meta{position:absolute;right:14px;top:12px;z-index:7;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(255,251,241,.78);border:1px solid rgba(92,69,44,.14);backdrop-filter:blur(6px);font-size:.66rem;font-weight:700;letter-spacing:.08em;color:var(--ink-2)}
+.cover-meta i{width:5px;height:5px;border-radius:50%;background:var(--tomato);display:inline-block}
+.slide{
+  position:absolute;inset:0;padding:26px 28px 22px;display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transform:scale(.985);
+  transition:opacity .55s var(--ease),transform .55s var(--ease),visibility .55s;
+  overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+}
+.slide::-webkit-scrollbar{display:none}
+.slide.active{opacity:1;visibility:visible;transform:none;z-index:2}
+.slide::before{content:"";position:absolute;right:-90px;top:-90px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(231,162,60,.3),transparent 68%);pointer-events:none}
+.slide::after{content:"";position:absolute;left:-70px;bottom:-90px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(110,140,73,.18),transparent 68%);pointer-events:none}
+.slide>*{position:relative;z-index:1}
+.s0{background:linear-gradient(155deg,#FFF8EA 0%,#FBE7C6 55%,#F5D9AE 100%)}
+.s1{background:linear-gradient(155deg,#FFF9EC,#F8EEDB 60%,#EEF0D8)}
+.s2{background:linear-gradient(160deg,#FFF9EC,#F7EBD5)}
+.s3{background:linear-gradient(155deg,#FFF9EC,#F6EFDD 60%,#EDF1DE)}
+.s4{background:linear-gradient(155deg,#FFF9EC,#F8ECD8)}
+.s5{background:linear-gradient(155deg,#FFF9EC,#F8EEDC 65%,#EFF1DC)}
+.s6{background:linear-gradient(155deg,#FFF6E2,#F9E4BE)}
+
+.a{opacity:0}
+.slide.active .a{animation:aIn .72s var(--ease) forwards;animation-delay:var(--d,0s)}
+@keyframes aIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.a-pop{opacity:0}
+.slide.active .a-pop{animation:popIn .8s var(--ease) forwards;animation-delay:var(--d,0s)}
+@keyframes popIn{from{opacity:0;transform:scale(.82) rotate(-6deg)}to{opacity:1;transform:none}}
+
+.s-chip{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;font-size:.7rem;font-weight:800;letter-spacing:.12em;color:var(--tomato-dark);background:rgba(255,251,241,.66);border:1px solid rgba(213,81,45,.22);padding:4px 12px;border-radius:999px;box-shadow:0 4px 10px rgba(120,85,45,.06);flex:none}
+.s-chip i{width:6px;height:6px;border-radius:50%;background:var(--tomato);display:inline-block}
+.s-h2{font-family:var(--serif);font-weight:700;font-size:clamp(1.55rem,2.5vw,2.2rem);line-height:1.24;letter-spacing:.02em;margin:10px 0 8px;color:var(--ink)}
+.s-lead{font-size:clamp(.8rem,1.05vw,.92rem);line-height:1.8;color:var(--ink-2);max-width:94%}
+
+/* ---- 第 0 幕：封面 ---- */
+.s0{gap:0}
+.s0-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+.s0-top .s-chip{background:rgba(255,251,241,.7);color:var(--ink-2);border-color:rgba(92,69,44,.16)}
+.s0-beta{font-size:.62rem;font-weight:800;letter-spacing:.09em;background:linear-gradient(135deg,#F5A93B,#E2672C);color:#FFFBF1;padding:3px 10px;border-radius:999px;box-shadow:0 4px 10px rgba(213,81,45,.24);flex:none}
+.s0-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:0;gap:6px}
+.s0-disc{position:relative;width:clamp(140px,21vh,196px);aspect-ratio:1;margin-bottom:6px;flex:none}
+.s0-disc .ring{position:absolute;inset:-10%;border-radius:50%;border:1.5px dashed rgba(213,81,45,.45);animation:spin 36s linear infinite}
+.s0-disc .ring.r2{inset:-2%;border-color:rgba(110,140,73,.42);animation:spin 26s linear infinite reverse}
+.s0-disc svg{position:relative;width:100%;height:100%;filter:drop-shadow(0 16px 22px rgba(110,70,30,.24))}
+body.playing .s0-disc .ring{animation-duration:18s}
+body.playing .s0-disc .ring.r2{animation-duration:13s}
+.note{position:absolute;font-family:var(--serif);font-weight:700;color:var(--tomato);opacity:.75;animation:floatNote 3.4s ease-in-out infinite;pointer-events:none}
+.note.n1{font-size:1.1rem;left:-6%;top:16%;animation-delay:-.4s}
+.note.n2{font-size:1.35rem;right:-8%;top:6%;color:var(--olive);animation-delay:-1.6s}
+.note.n3{font-size:.95rem;right:-4%;bottom:14%;color:var(--carrot);animation-delay:-2.4s}
+@keyframes floatNote{0%,100%{transform:translateY(0) rotate(-6deg);opacity:.55}50%{transform:translateY(-12px) rotate(8deg);opacity:.95}}
+.s0 h1{font-family:var(--serif);font-weight:700;font-size:clamp(2rem,4vw,3.2rem);line-height:1.14;letter-spacing:.06em;color:var(--ink)}
+.s0 h1 span{display:block}
+.s0 h1 em{font-style:normal;color:var(--tomato)}
+.s0-sub{font-size:clamp(.74rem,.95vw,.84rem);color:var(--ink-2);letter-spacing:.04em;margin-top:6px}
+.s0-foot{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:6px}
+.s0-wave{display:flex;align-items:flex-end;gap:3px;height:22px}
+.s0-wave i{width:3.5px;border-radius:3px;background:linear-gradient(180deg,var(--carrot),var(--tomato));height:30%;transform-origin:bottom;animation:eq 1.1s ease-in-out infinite}
+.s0-wave i:nth-child(3n){animation-delay:-.25s;height:70%}
+.s0-wave i:nth-child(3n+1){animation-delay:-.55s}
+.s0-wave i:nth-child(4n){animation-delay:-.8s;height:50%}
+.s0-wave i:nth-child(5n){height:100%;animation-delay:-.15s}
+.s0-foot>span{font-size:.68rem;color:var(--ink-2);letter-spacing:.04em;background:rgba(255,251,241,.62);padding:4px 12px;border-radius:999px;border:1px solid rgba(92,69,44,.1);white-space:nowrap}
+@media (max-width:420px){.s0-foot>span{font-size:.6rem;padding:3px 8px}}
+
+/* ---- 第 1 幕：前言 ---- */
+.s1-big{display:flex;align-items:center;gap:14px;background:rgba(255,251,241,.74);border:1px solid rgba(231,162,60,.4);border-radius:18px;padding:14px 16px;margin:8px 0 14px;box-shadow:0 8px 20px rgba(120,85,45,.07);flex-wrap:wrap}
+.big-num{display:flex;align-items:baseline;gap:7px}
+.big-num b{font-family:var(--serif);font-weight:700;font-size:clamp(1.9rem,3.2vw,2.5rem);line-height:1;color:var(--tomato);letter-spacing:-.01em}
+.big-num small{font-size:.7rem;color:var(--ink-3);letter-spacing:.04em}
+.pass{font-size:.7rem;font-weight:700;color:#4E6B35;background:rgba(110,140,73,.16);border-radius:999px;padding:4px 11px;white-space:nowrap}
+.s1-bars{display:flex;flex-direction:column;gap:14px;margin-top:auto;padding-bottom:8px}
+.b-top{display:flex;align-items:baseline;gap:8px;font-size:.78rem;margin-bottom:5px}
+.b-top span{font-weight:700;color:var(--ink)}
+.b-top b{font-family:var(--serif);font-size:.98rem;color:var(--tomato-dark)}
+.b-top i{font-style:normal;font-size:.66rem;color:var(--ink-3);margin-left:auto}
+.b-track{height:10px;border-radius:999px;background:#EFE2CA;overflow:hidden}
+.b-track span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--carrot),var(--tomato))}
+.slide.active .b-track span{animation:grow 1.2s var(--ease) forwards;animation-delay:var(--bd,.5s)}
+@keyframes grow{from{width:0}to{width:var(--w)}}
+.s1-bars .bar:nth-child(2) .b-track span{background:linear-gradient(90deg,#9DB97A,var(--olive))}
+.s1-bars .bar:nth-child(3) .b-track span{background:linear-gradient(90deg,#EBC04B,#D89A2E)}
+
+/* ---- 第 2 幕：菜谱 ---- */
+.s2 .dish-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0;flex:1;align-content:center}
+.dish-card{background:rgba(255,251,241,.82);border:1px solid rgba(92,69,44,.12);border-radius:16px;padding:13px 13px 12px;box-shadow:0 6px 16px rgba(120,85,45,.06);display:flex;flex-direction:column;gap:3px;transition:transform .35s var(--ease),box-shadow .35s}
+.dish-card:hover{transform:translateY(-4px);box-shadow:0 12px 24px rgba(120,85,45,.12)}
+.dc-ico{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:.82rem;color:#fff;margin-bottom:2px;box-shadow:inset 0 -3px 6px rgba(0,0,0,.12)}
+.dc1{background:linear-gradient(145deg,#F0D9A8,#D9B97A);color:#6B4E2E}
+.dc2{background:linear-gradient(145deg,#F3A176,#D5512D)}
+.dc3{background:linear-gradient(145deg,#9DB97A,#6E8C49)}
+.dc4{background:linear-gradient(145deg,#EBC04B,#D89A2E);color:#6B4E2E}
+.dc5{background:linear-gradient(145deg,#7FA08A,#4F6F57)}
+.dc6{background:linear-gradient(145deg,#F5B45A,#E2672C)}
+.dish-card b{font-family:var(--serif);font-size:.98rem;line-height:1.35;color:var(--ink)}
+.dish-card small{font-size:.69rem;color:var(--ink-2);line-height:1.55}
+.dish-total{margin-top:auto;padding-top:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:.76rem;color:var(--ink-2);flex-wrap:wrap;text-align:center}
+.dish-total b{font-family:var(--serif);font-size:1.3rem;color:var(--tomato);font-weight:700}
+.dish-total em{font-style:normal;color:var(--olive);font-weight:700;background:rgba(110,140,73,.14);padding:2px 9px;border-radius:999px;font-size:.68rem}
+
+/* ---- 第 3 幕：分工 ---- */
+.s3 .role-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0;flex:1;align-content:center}
+.role-card{display:flex;gap:12px;align-items:center;background:rgba(255,251,241,.82);border:1px solid rgba(92,69,44,.12);border-radius:17px;padding:15px 14px;box-shadow:0 6px 16px rgba(120,85,45,.06);transition:transform .35s var(--ease),box-shadow .35s}
+.role-card:hover{transform:translateY(-4px);box-shadow:0 12px 24px rgba(120,85,45,.12)}
+.r-badge{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:1.14rem;flex:none;color:#fff}
+.rb1{background:linear-gradient(145deg,#F3A176,#D5512D)}
+.rb2{background:linear-gradient(145deg,#EBC04B,#D89A2E);color:#6B4E2E}
+.rb3{background:linear-gradient(145deg,#9DB97A,#6E8C49)}
+.rb4{background:linear-gradient(145deg,#C9A27C,#A67C52)}
+.role-card b{display:block;font-family:var(--serif);font-size:1.02rem;line-height:1.3;color:var(--ink)}
+.role-card small{display:block;font-size:.72rem;color:var(--ink-2);margin-top:2px;line-height:1.4}
+.role-foot{margin-top:auto;padding-top:10px;font-size:.7rem;color:var(--ink-3);display:flex;align-items:center;gap:6px}
+.role-foot b{color:var(--tomato);font-weight:700}
+
+/* ---- 第 4 幕：任务一 ---- */
+.s4 .obs-list{display:flex;flex-direction:column;gap:12px;margin:8px 0;flex:1;justify-content:center}
+.obs-item{display:flex;align-items:center;gap:11px;background:rgba(255,251,241,.8);border:1px solid rgba(92,69,44,.11);border-radius:15px;padding:13px 13px;box-shadow:0 5px 12px rgba(120,85,45,.05)}
+.o-idx{font-family:var(--serif);font-weight:700;font-size:.76rem;width:27px;height:27px;border-radius:50%;background:var(--tomato-soft);color:var(--tomato-dark);display:grid;place-items:center;flex:none}
+.obs-item:nth-child(2) .o-idx{background:var(--carrot-soft);color:#A26A10}
+.obs-item:nth-child(3) .o-idx{background:var(--olive-soft);color:#4E6B35}
+.obs-item div{flex:1;min-width:0}
+.obs-item b{display:block;font-family:var(--serif);font-size:1rem;line-height:1.3;color:var(--ink)}
+.obs-item small{display:block;font-size:.71rem;color:var(--ink-2);margin-top:1px;line-height:1.45}
+.obs-item em{font-style:normal;font-size:.64rem;font-weight:700;color:var(--tomato-dark);background:rgba(213,81,45,.08);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.obs-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.obs-stat{background:linear-gradient(135deg,#FFF7E6,#FBE6C3);border:1px solid rgba(231,162,60,.4);border-radius:16px;padding:13px 14px;text-align:center}
+.obs-stat b{display:block;font-family:var(--serif);font-size:clamp(1.6rem,2.7vw,2.05rem);line-height:1.1;color:var(--tomato)}
+.obs-stat small{display:block;font-size:.66rem;color:var(--ink-2);margin-top:2px}
+
+/* ---- 第 5 幕：任务二 ---- */
+.s5-main{display:flex;align-items:center;gap:18px;margin:8px 0;flex:1}
+.donut-wrap{position:relative;width:clamp(148px,20vh,194px);flex:none;aspect-ratio:1}
+.donut-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.donut-center b{font-family:var(--serif);font-weight:700;font-size:clamp(1.1rem,1.7vw,1.4rem);line-height:1;color:var(--ink)}
+.donut-center small{font-size:.6rem;color:var(--ink-3);letter-spacing:.06em}
+.seg{stroke-dasharray:0 100;stroke-dashoffset:var(--off,0);stroke-linecap:butt}
+.slide.active .seg{animation:segIn 1.15s var(--ease) forwards;animation-delay:var(--sd,.15s)}
+@keyframes segIn{to{stroke-dasharray:var(--len) 100}}
+.macro-list{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
+.m-row{display:flex;align-items:center;gap:8px;background:rgba(255,251,241,.82);border:1px solid rgba(92,69,44,.11);border-radius:13px;padding:10px 11px}
+.m-row i{width:10px;height:10px;border-radius:50%;flex:none}
+.m-row div{flex:1;min-width:0}
+.m-row b{display:block;font-size:.84rem;line-height:1.3;color:var(--ink)}
+.m-row small{display:block;font-size:.64rem;color:var(--ink-3);line-height:1.3}
+.m-val{font-family:var(--serif);font-weight:700;font-size:1.06rem;color:var(--ink)}
+.m-flag{font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.m-flag.bad{background:var(--tomato-soft);color:var(--tomato-dark)}
+.m-flag.good{background:var(--olive-soft);color:#4E6B35}
+.wing-strip{margin-top:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(255,251,241,.8);border:1px dashed rgba(213,81,45,.32);border-radius:15px;padding:10px 13px}
+.wing-strip>b{font-family:var(--serif);font-size:.82rem;color:var(--ink);margin-right:2px}
+.w-chip{font-size:.7rem;font-weight:700;color:var(--ink-2);background:#F2E5CE;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.w-chip b{color:var(--ink);font-family:var(--serif);font-size:.84rem}
+.w-chip.hot{background:linear-gradient(135deg,#FBD9C8,#F7BE9F);color:var(--tomato-dark)}
+.w-chip.hot b{color:var(--tomato-dark)}
+.w-arrow{font-style:normal;color:var(--tomato);font-weight:800}
+.wing-strip small{font-size:.63rem;color:var(--ink-3);flex-basis:100%;line-height:1.4;padding-left:2px}
+
+/* ---- 第 6 幕：任务四 ---- */
+.s6-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.s6-tags span{font-size:.68rem;font-weight:700;color:#4E6B35;background:rgba(110,140,73,.14);border:1px solid rgba(110,140,73,.25);padding:3px 10px;border-radius:999px}
+.s6-quote{font-family:var(--serif);font-weight:700;font-size:clamp(1.15rem,1.95vw,1.68rem);line-height:1.65;letter-spacing:.03em;color:var(--ink);background:rgba(255,251,241,.72);border-left:4px solid var(--tomato);border-radius:4px 16px 16px 4px;padding:14px 16px;margin:auto 0 14px;box-shadow:0 8px 20px rgba(120,85,45,.07)}
+.s6-end{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.74rem;color:var(--ink-2)}
+.s6-end b{font-family:var(--serif);font-size:.92rem;color:var(--tomato);letter-spacing:.06em}
+.s6-eval{font-size:.66rem;color:var(--ink-3);letter-spacing:.04em}
+
+/* ============ 右侧面板 ============ */
+.side-panel{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
+.panel-card{background:rgba(255,251,241,.72);border:1px solid var(--line);border-radius:22px;padding:14px 14px 10px;box-shadow:0 10px 26px rgba(100,72,38,.07);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 9px;flex:none}
+.panel-head b{font-family:var(--serif);font-size:.88rem;letter-spacing:.04em;color:var(--ink);display:flex;align-items:center;gap:7px}
+.panel-head b i{width:5px;height:14px;border-radius:3px;background:var(--tomato);display:inline-block}
+.panel-head small{font-size:.6rem;letter-spacing:.16em;color:var(--ink-3);font-weight:700}
+.lyrics-card{flex:0 1 auto;max-height:46%}
+.lyrics-list{list-style:none;overflow-y:auto;flex:1;padding:2px 4px 6px;display:flex;flex-direction:column;gap:9px;scrollbar-width:thin;scrollbar-color:rgba(92,69,44,.2) transparent}
+.ly-item{font-family:var(--serif);font-size:.86rem;line-height:1.6;color:var(--ink-3);padding-left:12px;position:relative;animation:lyIn .55s var(--ease) both}
+.ly-item::before{content:"";position:absolute;left:0;top:.62em;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.5}
+.ly-item.on{color:var(--ink);font-weight:700}
+.ly-item.on::before{background:var(--tomato);opacity:1;width:5px;height:5px;box-shadow:0 0 0 3px rgba(213,81,45,.14)}
+@keyframes lyIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+.tracks-card{flex:1}
+.track-list{list-style:none;overflow-y:auto;flex:1;padding:0 2px 4px;display:flex;flex-direction:column;gap:3px;scrollbar-width:thin;scrollbar-color:rgba(92,69,44,.2) transparent}
+.track-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:12px;cursor:pointer;border:1px solid transparent;transition:background .25s,border-color .25s}
+.track-item:hover{background:rgba(231,162,60,.12)}
+.t-num{width:20px;height:20px;border-radius:7px;background:#F2E5CE;display:grid;place-items:center;font-family:var(--serif);font-size:.66rem;font-weight:700;color:var(--ink-2);flex:none}
+.t-info{min-width:0;flex:1}
+.t-info b{display:block;font-size:.78rem;font-weight:600;line-height:1.35;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-info small{display:block;font-size:.6rem;color:var(--ink-3);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-dur{font-size:.62rem;color:var(--ink-3);font-variant-numeric:tabular-nums;flex:none}
+.track-item.active{background:linear-gradient(135deg,rgba(231,162,60,.2),rgba(213,81,45,.12));border-color:rgba(231,162,60,.42)}
+.track-item.active .t-num{background:linear-gradient(135deg,#E7A23C,#D5512D);color:#fff}
+.track-item.active .t-info b{color:var(--tomato-dark);font-weight:800}
+.mini-eq{display:none;align-items:flex-end;gap:2px;height:12px;flex:none;margin-right:2px}
+.track-item.active .mini-eq{display:inline-flex}
+.mini-eq i{width:2px;border-radius:2px;background:var(--tomato);height:40%;animation:eq .9s ease-in-out infinite}
+.mini-eq i:nth-child(2){height:100%;animation-delay:-.3s}
+.mini-eq i:nth-child(3){height:65%;animation-delay:-.55s}
+.track-item.active .t-dur{display:none}
+
+/* ============ 控制条 ============ */
+.controls{flex:none;background:rgba(255,251,241,.78);border:1px solid var(--line);border-radius:22px;padding:10px 16px 10px;box-shadow:0 10px 26px rgba(100,72,38,.08)}
+.seek-row{display:flex;align-items:center;gap:10px;font-size:.68rem;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.seek{position:relative;flex:1;height:18px;cursor:pointer;display:flex;align-items:center}
+.seek-track{position:absolute;left:0;right:0;height:6px;border-radius:999px;background:#EFE2CA;overflow:hidden}
+.seek-fill{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--carrot),var(--tomato));position:relative}
+.seek-thumb{position:absolute;top:50%;left:0;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--tomato);transform:translate(-50%,-50%);box-shadow:0 2px 6px rgba(0,0,0,.16);transition:transform .15s;pointer-events:none}
+.seek:hover .seek-thumb{transform:translate(-50%,-50%) scale(1.15)}
+.ctrl-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px}
+.ctrl-left{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.ctrl-center{display:flex;align-items:center;gap:10px;flex:none}
+.ctrl-right{flex:1;display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+.icon-btn{width:38px;height:38px;border-radius:50%;border:none;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--ink-2);transition:background .25s,color .25s,transform .25s var(--ease);flex:none}
+.icon-btn:hover{background:rgba(213,81,45,.09);color:var(--tomato);transform:scale(1.06)}
+.icon-btn svg{width:19px;height:19px}
+.play-btn{width:56px;height:56px;border-radius:50%;border:none;background:var(--tomato);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 24px rgba(213,81,45,.38);transition:background .25s,transform .25s var(--ease),box-shadow .25s;flex:none}
+.play-btn:hover{background:var(--tomato-dark);transform:scale(1.05)}
+.play-btn:active{transform:scale(.96)}
+.play-btn svg{width:24px;height:24px}
+.play-btn .ico-pause{display:none}
+body.playing .play-btn .ico-play{display:none}
+body.playing .play-btn .ico-pause{display:block}
+
+/* 音色 */
+.voice-wrap{position:relative;flex:none}
+.voice-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:rgba(213,81,45,.07);border:1px solid rgba(213,81,45,.2);color:var(--tomato-dark);font-size:.72rem;font-weight:700;cursor:pointer;transition:all .25s;white-space:nowrap;line-height:1.4}
+.voice-btn:hover{background:rgba(213,81,45,.13)}
+.voice-btn svg{width:14px;height:14px;flex:none}
+.voice-btn .vb-name{max-width:96px;overflow:hidden;text-overflow:ellipsis}
+.voice-btn .vb-chev{width:10px;height:10px;opacity:.65}
+.voice-menu{position:absolute;left:0;bottom:calc(100% + 10px);width:240px;max-height:344px;overflow-y:auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;gap:2px;opacity:0;visibility:hidden;transform:translateY(6px);transition:all .28s var(--ease);z-index:40;scrollbar-width:thin}
+.voice-menu.open{opacity:1;visibility:visible;transform:none}
+.voice-opt{display:flex;align-items:center;gap:7px;padding:7px 9px;border:none;background:transparent;border-radius:10px;cursor:pointer;text-align:left;font-size:.78rem;color:var(--ink);width:100%}
+.voice-opt:hover{background:rgba(231,162,60,.15)}
+.vo-name{font-weight:700;flex:none}
+.vo-tag{font-size:.56rem;font-weight:800;line-height:1.6;padding:0 6px;border-radius:999px;background:rgba(213,81,45,.1);color:var(--tomato);flex:none}
+.vo-tag.top{background:var(--tomato);color:#fff}
+.vo-desc{font-size:.64rem;color:var(--ink-3);margin-left:auto;white-space:nowrap}
+.vo-check{width:13px;height:13px;color:var(--tomato);opacity:0;flex:none}
+.voice-opt[aria-selected="true"] .vo-check{opacity:1}
+.voice-opt[aria-selected="true"]{background:rgba(213,81,45,.07)}
+.auto-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:.66rem;font-weight:700;color:var(--ink-3);cursor:pointer;transition:all .25s;white-space:nowrap}
+.auto-btn .dot{width:6px;height:6px;border-radius:50%;background:#C9BBA6;display:inline-block}
+.auto-btn.on{color:#4E6B35;border-color:rgba(110,140,73,.35);background:rgba(110,140,73,.1)}
+.auto-btn.on .dot{background:var(--olive)}
+.step-ind{font-size:.66rem;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:.04em}
+.vol-ico{display:inline-flex;color:var(--ink-3);flex:none}
+.vol-ico svg{width:17px;height:17px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,14px);background:#3B2E22;color:#FBF4E6;font-size:.78rem;padding:9px 16px;border-radius:999px;box-shadow:0 12px 28px rgba(40,28,16,.3);z-index:200;opacity:0;pointer-events:none;transition:all .35s var(--ease);max-width:86vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* 遮罩 */
+.side-overlay{position:fixed;inset:0;background:rgba(40,28,16,.42);z-index:25;opacity:0;visibility:hidden;transition:all .35s}
+.side-overlay.show{opacity:1;visibility:visible}
+
+/* ============ 响应式 ============ */
+@media (max-width:1080px){
+  body{overflow:auto;align-items:flex-start;padding:0}
+  .app{width:100%;height:auto;min-height:100svh;border-radius:0;border:none;grid-template-columns:1fr;overflow:visible}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:262px;transform:translateX(-105%);box-shadow:14px 0 40px rgba(30,20,10,.3);border-radius:0 22px 22px 0}
+  .sidebar.open{transform:none}
+  .menu-btn{display:inline-flex}
+  .player{padding:14px 16px 20px;min-height:100svh}
+  .controls{position:sticky;bottom:8px;z-index:22;background:rgba(255,251,241,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .main-grid{grid-template-columns:1fr;gap:12px;flex:none}
+  .cover{height:auto;aspect-ratio:1/1;max-height:78vh;min-height:480px}
+  .side-panel{flex-direction:row;min-height:0}
+  .panel-card{flex:1;max-height:260px}
+  .lyrics-card{display:none}
+}
+@media (max-width:720px){
+  .player{padding:12px 12px 18px}
+  .now-title{font-size:1.02rem}
+  .chip-group{display:none}
+  .cover{min-height:500px;aspect-ratio:auto;height:min(76vh,580px)}
+  .slide{padding:20px 18px 18px}
+  .s-h2{margin:8px 0 6px}
+  .side-panel{flex-direction:column}
+  .panel-card{max-height:230px}
+  .lyrics-card{display:flex}
+  .controls{padding:9px 12px 9px}
+  .ctrl-row{gap:4px}
+  .ctrl-left .vol-ico{display:none}
+  .voice-btn .vb-desc{display:none}
+  .voice-btn{padding:5px 9px;font-size:.66rem}
+  .voice-btn .vb-name{max-width:60px}
+  .icon-btn{width:34px;height:34px}
+  .play-btn{width:50px;height:50px}
+  .auto-btn{padding:4px 8px;font-size:.6rem}
+  .step-ind{display:none}
+  .role-grid{gap:8px}
+  .role-card{padding:10px 9px;gap:8px}
+  .r-badge{width:34px;height:34px;border-radius:11px;font-size:.86rem}
+  .dish-grid{gap:8px}
+  .dish-card{padding:9px 8px}
+  .s5-main{gap:10px}
+}
+@media (max-width:390px){
+  .s0 h1{font-size:1.9rem}
+  .dish-grid{grid-template-columns:1fr 1fr}
+  .dish-card:nth-child(3){grid-column:1/-1}
+  .obs-stat b{font-size:1.4rem}
+  .top-chips .chip-beta{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+  .a,.a-pop{opacity:1 !important}
+}
+</style>
+<style id="beta23">
+/* ================= beta23：只留菜品介绍 + 营养动画 ================= */
+.ctrl-note{display:inline-flex;align-items:center;gap:6px;font-size:.68rem;font-weight:700;color:var(--ink-2);background:rgba(110,140,73,.1);border:1px solid rgba(110,140,73,.22);border-radius:999px;padding:5px 11px;white-space:nowrap}
+.ctrl-note svg{width:14px;height:14px;color:#5E7C3C;flex:none}
+
+/* 菜品幕 */
+.slide.ds{background:linear-gradient(155deg,#FFF9EC,#F7EBD5);padding:24px 28px 20px}
+.slide.ds.d1{background:linear-gradient(155deg,#FFF9EC,#F8EEDB 62%,#F3E6CC)}
+.slide.ds.d2{background:linear-gradient(155deg,#FFF9EC,#FBEBDD 64%,#F6DFD0)}
+.slide.ds.d3{background:linear-gradient(155deg,#FFF9EC,#F5F0DA 62%,#E9EFD8)}
+.slide.ds.d4{background:linear-gradient(155deg,#FFF9EC,#F6EFD8 62%,#ECEFD6)}
+.slide.ds.d5{background:linear-gradient(155deg,#FFF9EC,#F0F1DE 64%,#E5EEDC)}
+.slide.ds.d6{background:linear-gradient(155deg,#FFF9EC,#FBEBCB 64%,#F6DDB0)}
+.ds-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;margin:4px 0 8px}
+.ds-info{min-width:0;display:flex;flex-direction:column;gap:12px}
+.ds-name{font-family:var(--serif);font-weight:700;font-size:clamp(1.75rem,3.1vw,2.55rem);line-height:1.16;letter-spacing:.04em;color:var(--ink);margin:0}
+.ds-src{display:flex;flex-wrap:wrap;gap:6px}
+.ds-src span{display:inline-flex;align-items:baseline;gap:4px;font-size:.72rem;font-weight:700;color:#4E6B35;background:rgba(110,140,73,.13);border:1px solid rgba(110,140,73,.24);padding:3px 10px;border-radius:999px;white-space:nowrap}
+.ds-src b{font-family:var(--serif);color:var(--tomato-dark);font-size:.8rem}
+.ds-note{font-size:clamp(.8rem,1.02vw,.9rem);line-height:1.78;color:var(--ink-2);max-width:30em}
+.ds-energy{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-top:2px}
+.ds-energy b{font-family:var(--serif);font-weight:700;font-size:clamp(2rem,3.3vw,2.75rem);line-height:1;color:var(--tomato);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.ds-energy .de-unit{font-size:.76rem;font-weight:700;color:var(--tomato-dark)}
+.ds-energy em{font-style:normal;font-size:.65rem;font-weight:700;color:var(--ink-2);background:rgba(255,251,241,.78);border:1px solid rgba(92,69,44,.12);border-radius:999px;padding:3px 9px;margin-left:2px;white-space:nowrap}
+.ds-visual{position:relative;width:clamp(164px,26vh,236px);aspect-ratio:1;flex:none}
+.ds-visual::before{content:"";position:absolute;inset:-5%;border-radius:50%;border:1.5px dashed rgba(213,81,45,.32);animation:spin 46s linear infinite}
+body.playing .ds-visual::before{animation-duration:24s}
+.ds-visual svg{position:relative;width:100%;height:100%;filter:drop-shadow(0 16px 22px rgba(110,70,30,.2))}
+
+/* 每道菜的营养条 */
+.nbars{display:flex;flex-direction:column;gap:8px;flex:none}
+.nb{background:rgba(255,251,241,.72);border:1px solid rgba(92,69,44,.1);border-radius:14px;padding:7px 12px 8px;box-shadow:0 4px 12px rgba(120,85,45,.04)}
+.nb-top{display:flex;align-items:baseline;gap:7px;margin-bottom:5px;font-size:.74rem}
+.nb-top i{width:8px;height:8px;border-radius:50%;flex:none;align-self:center}
+.nb-top span{font-weight:700;color:var(--ink)}
+.nb-top b{font-family:var(--serif);font-size:.9rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.nb-top em{font-style:normal;margin-left:auto;font-size:.64rem;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.nb-track{height:9px;border-radius:999px;background:#EFE2CA;overflow:hidden}
+.nb-fill{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--nc2),var(--nc))}
+.slide.active .nb-fill{animation:grow 1s var(--ease) forwards;animation-delay:var(--bd,.5s)}
+.nb.p{--nc:#D5512D;--nc2:#F09A76}
+.nb.f{--nc:#E7A23C;--nc2:#F4C777}
+.nb.c{--nc:#6E8C49;--nc2:#A6C17C}
+.nb.p .nb-top i{background:#D5512D}.nb.f .nb-top i{background:#E7A23C}.nb.c .nb-top i{background:#6E8C49}
+
+/* 总览幕 */
+.slide.tt{background:linear-gradient(155deg,#FFF7E4,#F8E3BB)}
+.tt-main{display:flex;align-items:center;gap:20px;flex:1;min-height:0;margin:6px 0 8px}
+.tt-ring{position:relative;width:clamp(148px,21vh,192px);flex:none;aspect-ratio:1}
+.tt-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.tt-bars{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+.zb{background:rgba(255,251,241,.78);border:1px solid rgba(92,69,44,.1);border-radius:15px;padding:10px 13px 12px;box-shadow:0 4px 12px rgba(120,85,45,.04)}
+.zb-top{display:flex;align-items:baseline;gap:7px;margin-bottom:8px;font-size:.76rem}
+.zb-top i{width:8px;height:8px;border-radius:50%;background:var(--nc);flex:none;align-self:center}
+.zb-top span:not(.m-flag){font-weight:700;color:var(--ink)}
+.zb-top em{font-style:normal;font-size:.62rem;color:var(--ink-3)}
+.zb-top b{margin-left:auto;font-family:var(--serif);font-size:1rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.zb-track{position:relative;height:12px;border-radius:999px;background:#EFE2CA}
+.zb-zone{position:absolute;top:0;bottom:0;left:var(--zl);width:var(--zw);background:rgba(110,140,73,.2);border-left:1.5px dashed rgba(78,107,53,.65);border-right:1.5px dashed rgba(78,107,53,.65);border-radius:4px}
+.zb-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:linear-gradient(90deg,var(--nc2),var(--nc))}
+.slide.active .zb-fill{animation:grow 1.15s var(--ease) forwards;animation-delay:var(--bd,.4s)}
+.zb-dot{position:absolute;top:50%;left:0;width:17px;height:17px;border-radius:50%;background:#fff;border:4px solid var(--nc);transform:translate(-50%,-50%);opacity:0;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.slide.active .zb-dot{animation:dotGo 1.15s var(--ease) forwards;animation-delay:var(--bd,.4s)}
+@keyframes dotGo{0%{left:0;opacity:0}15%{opacity:1}100%{left:var(--w);opacity:1}}
+.tt-dishes{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px;justify-content:center}
+.tt-dishes span{font-size:.67rem;font-weight:600;color:var(--ink-2);background:rgba(255,251,241,.78);border:1px solid rgba(92,69,44,.1);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.tt-dishes b{font-weight:800;color:var(--tomato-dark);margin-left:3px}
+
+@media (max-width:720px){
+  .slide.ds{padding:20px 18px 16px}
+  .ds-body{gap:8px}
+  .ds-visual{width:clamp(116px,19vh,150px)}
+  .ds-info{gap:8px}
+  .ds-name{font-size:1.7rem}
+  .ds-note{font-size:.76rem;line-height:1.65}
+  .nb{padding:6px 10px 7px}
+  .nb-top{font-size:.68rem;margin-bottom:4px}
+  .nb-top b{font-size:.82rem}
+  .nb-track{height:8px}
+  .tt-main{gap:10px}
+  .tt-ring{width:clamp(112px,17vh,140px)}
+  .zb{padding:7px 10px 9px}
+  .zb-top{font-size:.66rem;gap:5px;margin-bottom:6px;flex-wrap:wrap}
+  .zb-top b{font-size:.88rem}
+  .ctrl-left{display:none}
+  .tt-dishes span{font-size:.6rem;padding:3px 8px}
+}
+@media (max-width:390px){
+  .ds-visual{width:104px}
+  .ds-name{font-size:1.5rem}
+  .ds-note{font-size:.72rem}
+}
+
+
+/* ===== 分组参数视图 ===== */
+.group-empty{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;background:radial-gradient(circle at 50% 38%,rgba(255,250,238,.96),rgba(247,235,213,.94));border-radius:26px;padding:28px}
+.group-empty[hidden]{display:none}
+.ge-badge{font-family:var(--serif);font-weight:800;font-size:.86rem;letter-spacing:.12em;padding:7px 16px;border-radius:999px;background:linear-gradient(135deg,#E7A23C,#D5512D);color:#fff;box-shadow:0 8px 18px rgba(213,81,45,.24)}
+.group-empty h2{font-family:var(--serif);font-size:clamp(1.7rem,3vw,2.4rem);color:var(--ink);margin:0}
+.group-empty p{font-size:.9rem;line-height:1.9;color:var(--ink-2);margin:0}
+.ge-btn{margin-top:6px;padding:11px 24px;border-radius:999px;border:none;cursor:pointer;font-family:var(--serif);font-weight:700;font-size:.9rem;background:#D5512D;color:#FFF8EC;box-shadow:0 10px 22px rgba(182,70,47,.24);transition:transform .25s,box-shadow .25s}
+.ge-btn:hover{transform:translateY(-2px);box-shadow:0 14px 26px rgba(182,70,47,.3)}
+body.other-group .slide{display:none}
+body.other-group .cover{display:grid;place-items:stretch}
+body.other-group .controls{opacity:.55;pointer-events:none}
+.group-item.active{background:rgba(251,244,230,.1);border-color:rgba(231,162,60,.32);color:#FFF8EC}
+.group-item.active .g-num{background:linear-gradient(135deg,#E7A23C,#D5512D);color:#fff}
+.group-item.active .g-info b{font-weight:800}
+.group-item.active .g-info small{color:#F0CFA0}
+.group-item.active .g-eq{display:inline-flex}
+.track-empty{padding:18px 12px;text-align:center;font-size:.8rem;color:var(--ink-3);line-height:1.9}
+.ly-empty{padding:14px 4px;font-size:.82rem;line-height:1.9;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 侧边栏：8 小组 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></span>
+      <span><b>营养午餐 · 成果展</b><small>YUYUNMENGFAN · PLAYER</small></span>
+    </div>
+    <div class="side-label"><span>小组展示榜</span><em>8 组</em></div>
+    <ul class="group-list" id="groupList"></ul>
+    <div class="side-foot">
+      <span>第 4 组正在展示</span>
+      <b><i></i>BETA 29</b>
+    </div>
+  </aside>
+  <div class="side-overlay" id="sideOverlay"></div>
+
+  <!-- 播放器主区 -->
+  <main class="player">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="打开小组列表">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="now-wrap">
+        <div class="now-label"><i></i>NOW SHOWING · 第 4 组 弋云梦梵</div>
+        <div class="now-title" id="nowTitle">封面 · 营养巡礼</div>
+      </div>
+      <div class="top-chips">
+        <span class="chip-group">小组：<b>弋云梦梵</b></span>
+        <span class="chip-beta">BETA 29</span>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- 封面舞台 -->
+      <section class="cover" id="cover" aria-label="菜品营养动画封面">
+        <div class="group-empty" id="groupEmpty" hidden>
+          <div class="ge-badge" id="geBadge">第 1 组</div>
+          <h2 id="geName">组名待定</h2>
+          <p>这个小组的展示内容还在筹备中<br>可以先看看第 4 组「弋云梦梵」的菜品营养动画</p>
+          <button type="button" class="ge-btn" id="geBack">查看第 4 组 · 弋云梦梵</button>
+        </div>
+        <!-- 第 0 幕：封面 -->
+        <article class="slide s0 active" data-slide="0">
+          <div class="s0-top">
+            <span class="s-chip a">六年级 · 《营养午餐》项目化学习</span>
+          </div>
+          <div class="s0-center">
+            <div class="s0-disc a-pop" style="--d:.05s">
+              <span class="ring"></span><span class="ring r2"></span>
+              <svg viewBox="0 0 240 240" role="img" aria-label="营养餐盘插画">
+                <defs>
+                  <radialGradient id="pPlate" cx="38%" cy="32%" r="75%">
+                    <stop offset="0%" stop-color="#FFFFFF"/><stop offset="70%" stop-color="#FDF7EA"/><stop offset="100%" stop-color="#F0E2CB"/>
+                  </radialGradient>
+                  <linearGradient id="pShrimp" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#F6A47A"/><stop offset="100%" stop-color="#D5512D"/>
+                  </linearGradient>
+                  <linearGradient id="pOlive" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#A3BF7F"/><stop offset="100%" stop-color="#6E8C49"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="120" cy="120" r="112" fill="none" stroke="rgba(213,81,45,.32)" stroke-width="2" stroke-dasharray="4 8"/>
+                <circle cx="120" cy="120" r="98" fill="url(#pPlate)" stroke="#EADBC1" stroke-width="3"/>
+                <circle cx="120" cy="120" r="82" fill="none" stroke="#EEDFC6" stroke-width="2"/>
+                <path d="M62 112c4-20 22-32 40-30 14 2 24 12 26 26-2 16-18 26-36 26-16 0-28-8-30-22z" fill="#FFFDF6" stroke="#E8D9BE" stroke-width="2"/>
+                <circle cx="82" cy="106" r="2.2" fill="#EADBC1"/><circle cx="96" cy="98" r="1.8" fill="#EADBC1"/><circle cx="102" cy="112" r="2" fill="#EADBC1"/><circle cx="88" cy="118" r="1.8" fill="#EADBC1"/>
+                <path d="M150 82c14 2 24 12 26 26-10 4-22 2-30-6-6-6-4-16 4-20z" fill="url(#pShrimp)"/>
+                <path d="M150 82c-8 4-12 12-10 20" fill="none" stroke="#B8431F" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M162 96c-2 8-8 14-16 16" fill="none" stroke="#F8C7AE" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+                <g fill="url(#pOlive)">
+                  <rect x="118" y="128" width="42" height="7" rx="3.5" transform="rotate(18 118 128)"/>
+                  <rect x="122" y="142" width="40" height="7" rx="3.5" transform="rotate(-12 122 142)"/>
+                  <rect x="132" y="120" width="34" height="7" rx="3.5" transform="rotate(48 132 120)"/>
+                </g>
+                <circle cx="150" cy="140" r="7" fill="#C98F5C"/><circle cx="136" cy="152" r="5" fill="#B77D4B"/>
+                <path d="M58 152c8-10 22-10 30 0 6 8 2 18-8 20-12 2-24-4-22-20z" fill="#DCEAC2"/>
+                <rect x="64" y="148" width="13" height="13" rx="3" fill="#E5B25E"/>
+                <rect x="78" y="160" width="14" height="12" rx="3" fill="#D99A3F"/>
+                <circle cx="108" cy="182" r="22" fill="#F7EFDF" stroke="#E3D3B7" stroke-width="2.5"/>
+                <circle cx="108" cy="182" r="15" fill="#7C8F6B" opacity=".82"/>
+                <circle cx="102" cy="177" r="3" fill="#4F6B45"/><circle cx="114" cy="185" r="3.5" fill="#E7A23C"/><circle cx="112" cy="175" r="2.4" fill="#E7A23C"/>
+                <circle cx="176" cy="172" r="5" fill="#8FAE6B"/><circle cx="186" cy="180" r="4" fill="#D5512D"/><circle cx="168" cy="182" r="3.5" fill="#E7A23C"/>
+              </svg>
+              <span class="note n1">♪</span><span class="note n2">♫</span><span class="note n3">♪</span>
+            </div>
+            <h1 class="a" style="--d:.16s"><span><em>数探</em>餐盘</span><span><em>食悟</em>成长</span></h1>
+            <p class="s0-sub a" style="--d:.28s">弋云梦梵 · 第 4 组 · 六道菜，一场营养动画</p>
+          </div>
+          <div class="s0-foot a" style="--d:.4s">
+            <div class="s0-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span>739.9 千卡 · 蛋白质 14.8% · 脂肪 20.1% · 碳水 61.6%</span>
+          </div>
+        </article>
+
+        <article class="slide ds d1" data-slide="1">
+          <span class="s-chip a"><i></i>菜品 01 · 主食</span>
+          <div class="ds-body">
+            <div class="ds-info">
+              <h2 class="ds-name a" style="--d:.08s">米饭</h2>
+              <div class="ds-src a" style="--d:.16s"><span>米饭 <b>130 克</b></span></div>
+              <p class="ds-note a" style="--d:.24s">一碗米饭是这餐的碳水主力，为大脑和下午的学习补足能量。</p>
+              <div class="ds-energy a" style="--d:.32s">
+                <b data-count="417.4" data-dec="1">0</b><span class="de-unit">千卡</span><em>三大营养素供能</em>
+              </div>
+            </div>
+            <div class="ds-visual a-pop" style="--d:.18s"><svg viewBox="0 0 220 220" role="img" aria-label="米饭插画"><circle cx="110" cy="110" r="100" fill="none" stroke="rgba(213,81,45,.28)" stroke-width="2" stroke-dasharray="4 8"/><circle cx="110" cy="110" r="88" fill="#FFFDF7" stroke="#EADBC1" stroke-width="3"/><circle cx="110" cy="110" r="74" fill="none" stroke="#F1E5D0" stroke-width="2"/>
+<g fill="none" stroke="#D9C6A4" stroke-width="2.6" stroke-linecap="round" opacity=".75">
+  <path d="M90 78 C86 70 94 64 90 56"/><path d="M110 72 C106 62 114 56 110 46"/><path d="M130 78 C126 70 134 64 130 56"/>
+</g>
+<path d="M64 118 C66 88 86 70 110 70 C134 70 154 88 156 118 Z" fill="#FFFEF8" stroke="#E6D7BC" stroke-width="2.5"/>
+<g fill="#E8D8BC"><circle cx="88" cy="103" r="2"/><circle cx="101" cy="94" r="1.8"/><circle cx="114" cy="104" r="2"/><circle cx="128" cy="95" r="1.8"/><circle cx="138" cy="108" r="1.8"/><circle cx="78" cy="111" r="1.6"/></g>
+<path d="M50 118 H170 C169 151 146 172 110 172 C74 172 51 151 50 118 Z" fill="#F6E8CE" stroke="#D5BC92" stroke-width="2.8"/>
+<path d="M57 136 C84 150 136 150 163 136" fill="none" stroke="#D5512D" stroke-width="3.2" stroke-linecap="round" opacity=".6"/>
+<path d="M64 150 C88 160 132 160 156 150" fill="none" stroke="#E7A23C" stroke-width="2.4" stroke-linecap="round" opacity=".65"/>
+<rect x="92" y="172" width="36" height="8" rx="4" fill="#E2CDA9"/>
+</svg></div>
+          </div>
+          <div class="nbars">
+            <div class="nb p a" style="--d:.42s"><div class="nb-top"><i></i><span>蛋白质</span><b>13.5 千卡</b><em>3.2%</em></div><div class="nb-track"><span class="nb-fill" style="--w:3.2%;--bd:0.58s"></span></div></div>
+            <div class="nb f a" style="--d:.48s"><div class="nb-top"><i></i><span>脂肪</span><b>3.5 千卡</b><em>0.8%</em></div><div class="nb-track"><span class="nb-fill" style="--w:0.8%;--bd:0.72s"></span></div></div>
+            <div class="nb c a" style="--d:.54s"><div class="nb-top"><i></i><span>碳水化合物</span><b>400.4 千卡</b><em>95.9%</em></div><div class="nb-track"><span class="nb-fill" style="--w:95.9%;--bd:0.86s"></span></div></div>
+          </div>
+        </article>
+        <article class="slide ds d2" data-slide="2">
+          <span class="s-chip a"><i></i>菜品 02 · 荤菜</span>
+          <div class="ds-body">
+            <div class="ds-info">
+              <h2 class="ds-name a" style="--d:.08s">盐水对虾</h2>
+              <div class="ds-src a" style="--d:.16s"><span>对虾 <b>90 克</b></span></div>
+              <p class="ds-note a" style="--d:.24s">高蛋白、低脂肪的优质动物蛋白，盐水清蒸，鲜而不腻。</p>
+              <div class="ds-energy a" style="--d:.32s">
+                <b data-count="49.8" data-dec="1">0</b><span class="de-unit">千卡</span><em>三大营养素供能</em>
+              </div>
+            </div>
+            <div class="ds-visual a-pop" style="--d:.18s"><svg viewBox="0 0 220 220" role="img" aria-label="盐水对虾插画"><circle cx="110" cy="110" r="100" fill="none" stroke="rgba(213,81,45,.28)" stroke-width="2" stroke-dasharray="4 8"/><circle cx="110" cy="110" r="88" fill="#FFFDF7" stroke="#EADBC1" stroke-width="3"/><circle cx="110" cy="110" r="74" fill="none" stroke="#F1E5D0" stroke-width="2"/>
+<circle cx="162" cy="146" r="17" fill="#F8E48E" stroke="#E0C35B" stroke-width="2.5"/>
+<path d="M162 146 L150 138 M162 146 L174 140 M162 146 L160 160" stroke="#FFFBE6" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+<path d="M76 138 C58 108 74 78 106 72 C132 67 152 82 158 106" fill="none" stroke="#EC8447" stroke-width="26" stroke-linecap="round"/>
+<path d="M76 138 C58 108 74 78 106 72 C132 67 152 82 158 106" fill="none" stroke="#F9C6A7" stroke-width="7" stroke-linecap="round" opacity=".65" transform="translate(-2 -6)"/>
+<g fill="none" stroke="#FFF3E6" stroke-width="2.4" stroke-linecap="round" opacity=".9">
+  <path d="M84 86 l9 13"/><path d="M103 76 l4 15"/><path d="M124 76 l-3 15"/><path d="M143 88 l-8 12"/>
+</g>
+<path d="M158 106 L180 98 L174 112 L190 118 L166 122 Z" fill="#D5512D"/>
+<path d="M70 132 C56 142 48 154 50 164" fill="none" stroke="#C96A3C" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M74 138 C62 150 58 160 62 168" fill="none" stroke="#C96A3C" stroke-width="2" stroke-linecap="round"/>
+<circle cx="72" cy="134" r="3.6" fill="#4A2A18"/>
+<path d="M82 160 C74 170 82 182 94 178 C102 175 104 166 98 162" fill="none" stroke="#F29B68" stroke-width="10" stroke-linecap="round"/>
+<circle cx="56" cy="112" r="5" fill="#7FA35A"/><circle cx="48" cy="122" r="3.6" fill="#9BB97A"/>
+</svg></div>
+          </div>
+          <div class="nbars">
+            <div class="nb p a" style="--d:.42s"><div class="nb-top"><i></i><span>蛋白质</span><b>35.6 千卡</b><em>71.5%</em></div><div class="nb-track"><span class="nb-fill" style="--w:71.5%;--bd:0.58s"></span></div></div>
+            <div class="nb f a" style="--d:.48s"><div class="nb-top"><i></i><span>脂肪</span><b>8.1 千卡</b><em>16.2%</em></div><div class="nb-track"><span class="nb-fill" style="--w:16.2%;--bd:0.72s"></span></div></div>
+            <div class="nb c a" style="--d:.54s"><div class="nb-top"><i></i><span>碳水化合物</span><b>6.1 千卡</b><em>12.3%</em></div><div class="nb-track"><span class="nb-fill" style="--w:12.3%;--bd:0.86s"></span></div></div>
+          </div>
+        </article>
+        <article class="slide ds d3" data-slide="3">
+          <span class="s-chip a"><i></i>菜品 03 · 荤素搭配</span>
+          <div class="ds-body">
+            <div class="ds-info">
+              <h2 class="ds-name a" style="--d:.08s">长豇豆炒肉</h2>
+              <div class="ds-src a" style="--d:.16s"><span>长豇豆 <b>80 克</b></span><span>全精肉 <b>15 克</b></span><span>香干 <b>10 克</b></span><span>胡萝卜 <b>10 克</b></span></div>
+              <p class="ds-note a" style="--d:.24s">蔬菜、豆制品和少量精肉同炒，蛋白质和膳食纤维一起补。</p>
+              <div class="ds-energy a" style="--d:.32s">
+                <b data-count="68.5" data-dec="1">0</b><span class="de-unit">千卡</span><em>三大营养素供能</em>
+              </div>
+            </div>
+            <div class="ds-visual a-pop" style="--d:.18s"><svg viewBox="0 0 220 220" role="img" aria-label="长豇豆炒肉插画"><circle cx="110" cy="110" r="100" fill="none" stroke="rgba(213,81,45,.28)" stroke-width="2" stroke-dasharray="4 8"/><circle cx="110" cy="110" r="88" fill="#FFFDF7" stroke="#EADBC1" stroke-width="3"/><circle cx="110" cy="110" r="74" fill="none" stroke="#F1E5D0" stroke-width="2"/>
+<g fill="none" stroke-linecap="round">
+  <path d="M62 126 L152 96" stroke="#6E8C49" stroke-width="11"/>
+  <path d="M70 150 L160 122" stroke="#6E8C49" stroke-width="11"/>
+  <path d="M78 90 L140 154" stroke="#6E8C49" stroke-width="11"/>
+  <path d="M64 123 L150 94" stroke="#8FAE6B" stroke-width="4" opacity=".8"/>
+  <path d="M73 147 L158 120" stroke="#8FAE6B" stroke-width="4" opacity=".8"/>
+</g>
+<g fill="#5B7A3C"><circle cx="62" cy="126" r="5"/><circle cx="152" cy="96" r="5"/><circle cx="70" cy="150" r="5"/><circle cx="160" cy="122" r="5"/></g>
+<g fill="#C58A58" stroke="#A86E40" stroke-width="2">
+  <rect x="116" y="102" width="26" height="20" rx="6" transform="rotate(-12 129 112)"/>
+  <rect x="86" y="132" width="24" height="18" rx="6" transform="rotate(14 98 141)"/>
+  <rect x="128" y="140" width="22" height="18" rx="6" transform="rotate(-4 139 149)"/>
+</g>
+<g fill="#E2B48A"><circle cx="126" cy="108" r="2.5"/><circle cx="96" cy="138" r="2.2"/></g>
+<g fill="#E58A3A"><circle cx="76" cy="112" r="5"/><circle cx="148" cy="132" r="4.5"/><circle cx="110" cy="90" r="4"/><circle cx="84" cy="162" r="4"/></g>
+<g fill="#FFF4DD"><circle cx="104" cy="114" r="4"/><circle cx="142" cy="108" r="3.5"/></g>
+</svg></div>
+          </div>
+          <div class="nbars">
+            <div class="nb p a" style="--d:.42s"><div class="nb-top"><i></i><span>蛋白质</span><b>27.7 千卡</b><em>40.4%</em></div><div class="nb-track"><span class="nb-fill" style="--w:40.4%;--bd:0.58s"></span></div></div>
+            <div class="nb f a" style="--d:.48s"><div class="nb-top"><i></i><span>脂肪</span><b>13.2 千卡</b><em>19.3%</em></div><div class="nb-track"><span class="nb-fill" style="--w:19.3%;--bd:0.72s"></span></div></div>
+            <div class="nb c a" style="--d:.54s"><div class="nb-top"><i></i><span>碳水化合物</span><b>27.6 千卡</b><em>40.3%</em></div><div class="nb-track"><span class="nb-fill" style="--w:40.3%;--bd:0.86s"></span></div></div>
+          </div>
+        </article>
+        <article class="slide ds d4" data-slide="4">
+          <span class="s-chip a"><i></i>菜品 04 · 素菜</span>
+          <div class="ds-body">
+            <div class="ds-info">
+              <h2 class="ds-name a" style="--d:.08s">大白菜油豆腐</h2>
+              <div class="ds-src a" style="--d:.16s"><span>大白菜 <b>70 克</b></span><span>油豆腐 <b>20 克</b></span></div>
+              <p class="ds-note a" style="--d:.24s">油豆腐带来植物蛋白，大白菜清脆爽口，解腻又补钙。</p>
+              <div class="ds-energy a" style="--d:.32s">
+                <b data-count="63.0" data-dec="1">0</b><span class="de-unit">千卡</span><em>三大营养素供能</em>
+              </div>
+            </div>
+            <div class="ds-visual a-pop" style="--d:.18s"><svg viewBox="0 0 220 220" role="img" aria-label="大白菜油豆腐插画"><circle cx="110" cy="110" r="100" fill="none" stroke="rgba(213,81,45,.28)" stroke-width="2" stroke-dasharray="4 8"/><circle cx="110" cy="110" r="88" fill="#FFFDF7" stroke="#EADBC1" stroke-width="3"/><circle cx="110" cy="110" r="74" fill="none" stroke="#F1E5D0" stroke-width="2"/>
+<path d="M54 132 C52 100 74 74 106 76 C114 100 100 132 72 146 C62 150 54 144 54 132 Z" fill="#DDEBC4" stroke="#A9C487" stroke-width="2.5"/>
+<path d="M64 132 C80 116 96 98 108 82" fill="none" stroke="#F8FBF2" stroke-width="5" stroke-linecap="round"/>
+<path d="M70 146 C84 134 98 120 106 104" fill="none" stroke="#C3D9A4" stroke-width="3" stroke-linecap="round"/>
+<path d="M134 70 C152 78 162 94 158 112 C144 116 128 106 124 90 C122 80 126 72 134 70 Z" fill="#CFE3B0" stroke="#A9C487" stroke-width="2.2"/>
+<g stroke="#C98F43" stroke-width="2.2">
+  <rect x="108" y="96" width="38" height="32" rx="7" fill="#EDBB6A"/>
+  <rect x="122" y="128" width="34" height="30" rx="7" fill="#E2A854"/>
+  <rect x="82" y="146" width="28" height="24" rx="6" fill="#E7B15F"/>
+</g>
+<g fill="#F8DCA8"><rect x="114" y="101" width="20" height="6" rx="3"/><rect x="128" y="133" width="17" height="5" rx="2.5"/></g>
+<g fill="#7FA35A"><circle cx="150" cy="160" r="4"/><circle cx="72" cy="104" r="3.6"/><circle cx="158" cy="86" r="3.2"/></g>
+</svg></div>
+          </div>
+          <div class="nbars">
+            <div class="nb p a" style="--d:.42s"><div class="nb-top"><i></i><span>蛋白质</span><b>17.8 千卡</b><em>28.3%</em></div><div class="nb-track"><span class="nb-fill" style="--w:28.3%;--bd:0.58s"></span></div></div>
+            <div class="nb f a" style="--d:.48s"><div class="nb-top"><i></i><span>脂肪</span><b>32.3 千卡</b><em>51.3%</em></div><div class="nb-track"><span class="nb-fill" style="--w:51.3%;--bd:0.72s"></span></div></div>
+            <div class="nb c a" style="--d:.54s"><div class="nb-top"><i></i><span>碳水化合物</span><b>12.9 千卡</b><em>20.4%</em></div><div class="nb-track"><span class="nb-fill" style="--w:20.4%;--bd:0.86s"></span></div></div>
+          </div>
+        </article>
+        <article class="slide ds d5" data-slide="5">
+          <span class="s-chip a"><i></i>菜品 05 · 汤品</span>
+          <div class="ds-body">
+            <div class="ds-info">
+              <h2 class="ds-name a" style="--d:.08s">紫菜虾米汤</h2>
+              <div class="ds-src a" style="--d:.16s"><span>紫菜 <b>5 克</b></span><span>虾米 <b>5 克</b></span></div>
+              <p class="ds-note a" style="--d:.24s">紫菜和虾米让汤更鲜，也补充碘和矿物质，热量负担很小。</p>
+              <div class="ds-energy a" style="--d:.32s">
+                <b data-count="25.3" data-dec="1">0</b><span class="de-unit">千卡</span><em>三大营养素供能</em>
+              </div>
+            </div>
+            <div class="ds-visual a-pop" style="--d:.18s"><svg viewBox="0 0 220 220" role="img" aria-label="紫菜虾米汤插画"><circle cx="110" cy="110" r="100" fill="none" stroke="rgba(213,81,45,.28)" stroke-width="2" stroke-dasharray="4 8"/><circle cx="110" cy="110" r="88" fill="#FFFDF7" stroke="#EADBC1" stroke-width="3"/><circle cx="110" cy="110" r="74" fill="none" stroke="#F1E5D0" stroke-width="2"/>
+<g fill="none" stroke="#D9C6A4" stroke-width="2.6" stroke-linecap="round" opacity=".7">
+  <path d="M92 64 C88 56 96 50 92 42"/><path d="M112 60 C108 50 116 44 112 36"/><path d="M132 64 C128 56 136 50 132 42"/>
+</g>
+<path d="M46 112 C47 148 74 172 110 172 C146 172 173 148 174 112 Z" fill="#F5E9D2" stroke="#D5BC92" stroke-width="2.8"/>
+<ellipse cx="110" cy="112" rx="64" ry="22" fill="#FFF8EA" stroke="#D5BC92" stroke-width="2.8"/>
+<ellipse cx="110" cy="112" rx="54" ry="16" fill="#E9D5A3"/>
+<path d="M70 110 C78 98 96 96 104 104 C98 116 80 120 70 110 Z" fill="#3F584A"/>
+<path d="M118 104 C128 98 148 102 150 114 C140 122 122 118 118 104 Z" fill="#56705E"/>
+<path d="M92 118 C100 112 114 112 122 120 C112 128 98 126 92 118 Z" fill="#486254"/>
+<g fill="none" stroke="#EE8548" stroke-width="5" stroke-linecap="round">
+  <path d="M124 108 c4 -5 11 -4 12 2 c0 4 -4 6 -8 5"/>
+  <path d="M78 118 c3 -4 9 -4 10 1 c0 3 -3 5 -6 4"/>
+</g>
+<g fill="#E7A23C"><circle cx="132" cy="120" r="3"/><circle cx="86" cy="106" r="2.6"/></g>
+<g fill="#8FAE6B"><circle cx="108" cy="102" r="2.4"/><circle cx="112" cy="126" r="2.2"/><circle cx="100" cy="120" r="2"/></g>
+<path d="M56 136 C82 150 138 150 164 136" fill="none" stroke="#D5512D" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+</svg></div>
+          </div>
+          <div class="nbars">
+            <div class="nb p a" style="--d:.42s"><div class="nb-top"><i></i><span>蛋白质</span><b>14.9 千卡</b><em>58.8%</em></div><div class="nb-track"><span class="nb-fill" style="--w:58.8%;--bd:0.58s"></span></div></div>
+            <div class="nb f a" style="--d:.48s"><div class="nb-top"><i></i><span>脂肪</span><b>1.6 千卡</b><em>6.2%</em></div><div class="nb-track"><span class="nb-fill" style="--w:6.2%;--bd:0.72s"></span></div></div>
+            <div class="nb c a" style="--d:.54s"><div class="nb-top"><i></i><span>碳水化合物</span><b>8.8 千卡</b><em>34.9%</em></div><div class="nb-track"><span class="nb-fill" style="--w:34.9%;--bd:0.86s"></span></div></div>
+          </div>
+        </article>
+        <article class="slide ds d6" data-slide="6">
+          <span class="s-chip a"><i></i>菜品 06 · 调味</span>
+          <div class="ds-body">
+            <div class="ds-info">
+              <h2 class="ds-name a" style="--d:.08s">烹调油</h2>
+              <div class="ds-src a" style="--d:.16s"><span>食用油 <b>10 克</b></span></div>
+              <p class="ds-note a" style="--d:.24s">全餐只有 10 克油，脂肪几乎都来自这里；少油蒸煮炒，不油炸。</p>
+              <div class="ds-energy a" style="--d:.32s">
+                <b data-count="90.0" data-dec="1">0</b><span class="de-unit">千卡</span><em>三大营养素供能</em>
+              </div>
+            </div>
+            <div class="ds-visual a-pop" style="--d:.18s"><svg viewBox="0 0 220 220" role="img" aria-label="烹调油插画"><circle cx="110" cy="110" r="100" fill="none" stroke="rgba(213,81,45,.28)" stroke-width="2" stroke-dasharray="4 8"/><circle cx="110" cy="110" r="88" fill="#FFFDF7" stroke="#EADBC1" stroke-width="3"/><circle cx="110" cy="110" r="74" fill="none" stroke="#F1E5D0" stroke-width="2"/>
+<path d="M62 92 C74 110 82 122 82 134 A20 20 0 0 1 42 134 C42 122 50 110 62 92 Z" fill="#E7A23C" stroke="#C9872B" stroke-width="2.5"/>
+<ellipse cx="55" cy="132" rx="5" ry="8" fill="#F9D48D" opacity=".8"/>
+<rect x="102" y="54" width="24" height="30" rx="4" fill="#F8E6C8" stroke="#D5BC92" stroke-width="2.5"/>
+<rect x="98" y="40" width="32" height="16" rx="5" fill="#D5512D"/>
+<rect x="88" y="82" width="52" height="86" rx="15" fill="#FBEED2" stroke="#D5BC92" stroke-width="2.8"/>
+<path d="M93 122 h42 v32 a10 10 0 0 1 -10 10 h-22 a10 10 0 0 1 -10 -10 z" fill="#E7A23C"/>
+<rect x="99" y="100" width="30" height="18" rx="5" fill="#FFF8EA" stroke="#E2D3B8" stroke-width="2"/>
+<path d="M114 106 c2 3 4 5 4 7 a4 4 0 0 1 -8 0 c0 -2 2 -4 4 -7z" fill="#D5512D"/>
+<g fill="#E7A23C" opacity=".7"><circle cx="158" cy="78" r="5"/><circle cx="168" cy="96" r="3.5"/><circle cx="150" cy="152" r="4"/></g>
+</svg></div>
+          </div>
+          <div class="nbars">
+            <div class="nb p a" style="--d:.42s"><div class="nb-top"><i></i><span>蛋白质</span><b>0 千卡</b><em>0.0%</em></div><div class="nb-track"><span class="nb-fill" style="--w:0.0%;--bd:0.58s"></span></div></div>
+            <div class="nb f a" style="--d:.48s"><div class="nb-top"><i></i><span>脂肪</span><b>90.0 千卡</b><em>100.0%</em></div><div class="nb-track"><span class="nb-fill" style="--w:100.0%;--bd:0.72s"></span></div></div>
+            <div class="nb c a" style="--d:.54s"><div class="nb-top"><i></i><span>碳水化合物</span><b>0 千卡</b><em>0.0%</em></div><div class="nb-track"><span class="nb-fill" style="--w:0.0%;--bd:0.86s"></span></div></div>
+          </div>
+        </article>
+
+        <article class="slide tt" data-slide="7">
+          <span class="s-chip a"><i></i>整餐总览 · 08</span>
+          <h2 class="s-h2 a" style="--d:.08s">739.9 千卡，三项供能比全部合格</h2>
+          <p class="s-lead a" style="--d:.16s">六道菜逐一拆解后，再把整餐的营养放在一起看。</p>
+          <div class="tt-main">
+            <div class="tt-ring a-pop" style="--d:.18s">
+              <svg viewBox="0 0 200 200" aria-label="三大营养素供能比环形图">
+                <circle cx="100" cy="100" r="76" fill="none" stroke="#EFE2CA" stroke-width="24"/>
+                <circle class="seg" cx="100" cy="100" r="76" pathLength="100" fill="none" stroke="#D5512D" stroke-width="24" style="--len:15.3;--off:0;--sd:.25s"/>
+                <circle class="seg" cx="100" cy="100" r="76" pathLength="100" fill="none" stroke="#E7A23C" stroke-width="24" style="--len:20.8;--off:-15.3;--sd:.45s"/>
+                <circle class="seg" cx="100" cy="100" r="76" pathLength="100" fill="none" stroke="#6E8C49" stroke-width="24" style="--len:63.9;--off:-36.1;--sd:.65s"/>
+              </svg>
+              <div class="donut-center"><b data-count="739.9" data-dec="1">0</b><small>千卡 / 整餐</small></div>
+            </div>
+            <div class="tt-bars">
+              <div class="zb a" style="--d:.26s;--nc:#D5512D;--nc2:#F09A76">
+                <div class="zb-top"><i></i><span>蛋白质</span><em>标准 10%–15%</em><b>14.8%</b><span class="m-flag good">合格</span></div>
+                <div class="zb-track"><span class="zb-zone" style="--zl:14.29%;--zw:7.14%"></span><span class="zb-fill" style="--w:21.14%;--bd:.45s"></span><span class="zb-dot" style="--w:21.14%;--bd:.45s"></span></div>
+              </div>
+              <div class="zb a" style="--d:.34s;--nc:#E7A23C;--nc2:#F4C777">
+                <div class="zb-top"><i></i><span>脂肪</span><em>标准 20%–30%</em><b>20.1%</b><span class="m-flag good">合格</span></div>
+                <div class="zb-track"><span class="zb-zone" style="--zl:28.57%;--zw:14.29%"></span><span class="zb-fill" style="--w:28.71%;--bd:.62s"></span><span class="zb-dot" style="--w:28.71%;--bd:.62s"></span></div>
+              </div>
+              <div class="zb a" style="--d:.42s;--nc:#6E8C49;--nc2:#A6C17C">
+                <div class="zb-top"><i></i><span>碳水化合物</span><em>标准 50%–65%</em><b>61.6%</b><span class="m-flag good">合格</span></div>
+                <div class="zb-track"><span class="zb-zone" style="--zl:71.43%;--zw:21.43%"></span><span class="zb-fill" style="--w:88.00%;--bd:.79s"></span><span class="zb-dot" style="--w:88.00%;--bd:.79s"></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="tt-dishes a" style="--d:.5s">
+            <span>米饭 <b>碳水主力</b></span><span>盐水对虾 <b>优质蛋白</b></span><span>长豇豆炒肉 <b>荤素搭配</b></span><span>大白菜油豆腐 <b>植物蛋白</b></span><span>紫菜虾米汤 <b>矿物质</b></span><span>烹调油 <b>10 克</b></span>
+          </div>
+        </article>
+
+        <div class="cover-meta"><i></i><span id="slideMeta">01 / 08</span></div>
+      </section>
+
+      <!-- 右侧：营养看点 + 菜品曲目 -->
+      <aside class="side-panel">
+        <section class="panel-card lyrics-card">
+          <div class="panel-head"><b><i></i>营养看点</b><small>NUTRITION</small></div>
+          <ul class="lyrics-list" id="lyricsList"></ul>
+        </section>
+        <section class="panel-card tracks-card">
+          <div class="panel-head"><b><i></i>菜品曲目</b><small id="trackCount">8 TRACKS</small></div>
+          <ul class="track-list" id="trackList"></ul>
+        </section>
+      </aside>
+    </div>
+
+    <!-- 底部控制条 -->
+    <footer class="controls">
+      <div class="seek-row">
+        <span id="curTime">0:00</span>
+        <div class="seek" id="seek" role="slider" aria-label="本幕进度">
+          <div class="seek-track"><span class="seek-fill" id="seekFill"></span></div>
+          <span class="seek-thumb" id="seekThumb"></span>
+        </div>
+        <span id="durTime">0:08</span>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-left">
+          <span class="ctrl-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19c3-1 4-7 8-8 3-1 4 2 8-2"/><path d="M4 12c4-1 5-5 9-4"/></svg>六道菜 · 逐道营养动画</span>
+        </div>
+        <div class="ctrl-center">
+          <button class="icon-btn" id="prevBtn" type="button" aria-label="上一道">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2.4v12H6zM9.6 12 19 6v12z"/></svg>
+          </button>
+          <button class="play-btn" id="playBtn" type="button" aria-label="播放 / 暂停">
+            <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+            <svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg>
+          </button>
+          <button class="icon-btn" id="nextBtn" type="button" aria-label="下一道">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.6 6H18v12h-2.4zM5 6l9.4 6L5 18z"/></svg>
+          </button>
+        </div>
+        <div class="ctrl-right">
+          <button class="auto-btn on" id="autoBtn" type="button" title="播放完自动进入下一幕"><span class="dot"></span>自动轮播</button>
+          <span class="step-ind" id="stepInd">01 / 08</span>
+        </div>
+      </div>
+    </footer>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 数据 ---------- */
+  const SLIDES = [
+  {
+    "label": "封面 · 营养巡礼",
+    "sub": "六道菜 · 逐道拆解",
+    "tag": "开场",
+    "dur": 8,
+    "audio": "audio/cover.mp3",
+    "points": [
+      "六道菜，一份算出来的理想午餐",
+      "逐道拆解：每道菜含多少蛋白质、脂肪、碳水",
+      "所有数字来自食材克数 × 每 10 克营养表",
+      "最后汇总：739.9 千卡，三大供能比全部合格"
+    ]
+  },
+  {
+    "label": "米饭",
+    "sub": "主食 · 米饭 130 克",
+    "tag": "主食",
+    "dur": 12,
+    "audio": "audio/narration/rice.mp3",
+    "points": [
+      "米饭 130 克 · 三大营养素供能 417.4 千卡",
+      "碳水 400.4 千卡，占这道菜 95.9%",
+      "蛋白质 13.5 千卡 · 脂肪 3.5 千卡",
+      "主食充足，下午学习有能量"
+    ]
+  },
+  {
+    "label": "盐水对虾",
+    "sub": "荤菜 · 对虾 90 克",
+    "tag": "荤菜",
+    "dur": 12,
+    "audio": "audio/narration/shrimp.mp3",
+    "points": [
+      "对虾 90 克 · 三大营养素供能 49.8 千卡",
+      "蛋白质 35.6 千卡，占这道菜 71.5%",
+      "脂肪仅 8.1 千卡 · 碳水 6.1 千卡",
+      "优质蛋白，清淡不油腻"
+    ]
+  },
+  {
+    "label": "长豇豆炒肉",
+    "sub": "荤素搭配 · 4 种食材",
+    "tag": "荤素搭配",
+    "dur": 12,
+    "audio": "audio/narration/beans.mp3",
+    "points": [
+      "长豇豆 80g + 全精肉 15g + 香干 10g + 胡萝卜 10g",
+      "蛋白质 27.7 千卡 · 脂肪 13.2 千卡",
+      "碳水 27.6 千卡，蔬菜和豆制品一起补",
+      "三大营养素供能 68.5 千卡"
+    ]
+  },
+  {
+    "label": "大白菜油豆腐",
+    "sub": "素菜 · 大白菜 70 克 油豆腐 20 克",
+    "tag": "素菜",
+    "dur": 12,
+    "audio": "audio/narration/tofu.mp3",
+    "points": [
+      "大白菜 70 克 + 油豆腐 20 克",
+      "脂肪 32.3 千卡，占这道菜 51.3%",
+      "蛋白质 17.8 千卡 · 碳水 12.9 千卡",
+      "油豆腐提供植物蛋白，白菜清爽解腻"
+    ]
+  },
+  {
+    "label": "紫菜虾米汤",
+    "sub": "汤品 · 紫菜 5 克 虾米 5 克",
+    "tag": "汤品",
+    "dur": 12,
+    "audio": "audio/narration/soup.mp3",
+    "points": [
+      "紫菜 5 克 + 虾米 5 克",
+      "蛋白质 14.9 千卡，占这道菜 58.8%",
+      "脂肪 1.6 千卡 · 碳水 8.8 千卡",
+      "鲜味来自食材本身，补充矿物质"
+    ]
+  },
+  {
+    "label": "烹调油",
+    "sub": "调味 · 食用油 10 克",
+    "tag": "调味",
+    "dur": 12,
+    "audio": "audio/narration/oil.mp3",
+    "points": [
+      "全餐烹调油 10 克",
+      "脂肪 90.0 千卡，占这道菜 100%",
+      "蛋白质 0 千卡 · 碳水 0 千卡",
+      "10 克油是推荐上限，蒸煮炒不油炸"
+    ]
+  },
+  {
+    "label": "整餐营养总览",
+    "sub": "739.9 千卡 · 三项合格",
+    "tag": "总览",
+    "dur": 14,
+    "audio": "audio/narration/overview.mp3",
+    "points": [
+      "整餐总能量 739.9 千卡",
+      "蛋白质 14.8%（标准 10%–15%）· 合格",
+      "脂肪 20.1%（标准 20%–30%）· 合格",
+      "碳水 61.6%（标准 50%–65%）· 合格"
+    ]
+  }
+];
+
+  const GROUPS = [
+    { n:1, name:'林霄树卫', sub:'内容筹备中' },
+    { n:2, name:'山阴豫才', sub:'内容筹备中' },
+    { n:3, name:'自愿放弃', sub:'该组已自愿放弃展示', note:true },
+    { n:4, name:'弋云梦梵', sub:'正在展示 · 5 位成员', me:true },
+    { n:5, name:'破冰掀浪', sub:'内容筹备中' },
+    { n:6, name:'水墨云图', sub:'内容筹备中' },
+    { n:7, name:'暂未收录', sub:'该组内容暂未收录', note:true },
+    { n:8, name:'喜新玫瑰', sub:'内容筹备中' }
+  ];
+
+  /* ---------- 元素 ---------- */
+  const $ = (id) => document.getElementById(id);
+  const slidesEls = Array.from(document.querySelectorAll('.slide'));
+  const groupList = $('groupList'), trackList = $('trackList'), lyricsList = $('lyricsList');
+  const nowTitle = $('nowTitle'), slideMeta = $('slideMeta'), stepInd = $('stepInd');
+  const nowLabel = document.querySelector('.now-label');
+  const chipGroup = document.querySelector('.chip-group b');
+  const sideFootSpan = document.querySelector('.side-foot span');
+  const groupEmpty = $('groupEmpty'), geBadge = $('geBadge'), geName = $('geName'), geBack = $('geBack');
+  const playBtn = $('playBtn'), prevBtn = $('prevBtn'), nextBtn = $('nextBtn');
+  const seek = $('seek'), seekFill = $('seekFill'), seekThumb = $('seekThumb');
+  const curTime = $('curTime'), durTime = $('durTime');
+  const autoBtn = $('autoBtn'), toastEl = $('toast');
+  const sidebar = $('sidebar'), sideOverlay = $('sideOverlay'), menuBtn = $('menuBtn');
+  const audioEl = new Audio();
+  audioEl.preload = 'auto';
+  let audioSrc = '';
+
+  /* ---------- 状态 ---------- */
+  let idx = 0;
+  let playing = false;
+  let autoLoop = true;
+  let elapsed = 0;
+  let rafId = null;
+  let lastTs = 0;
+  let cntRaf = null;
+  let toastTimer = null;
+  let activeGroup = (function(){
+    try {
+      const q = new URLSearchParams(location.search);
+      const v = parseInt(q.get('group') || q.get('g') || '4', 10);
+      return (v >= 1 && v <= 8) ? v : 4;
+    } catch (err) { return 4; }
+  })();
+
+  /* ---------- 工具 ---------- */
+  function fmt(s){
+    if(!isFinite(s) || s < 0) s = 0;
+    const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+    return m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+
+  /* ---------- 渲染：侧边栏 8 小组 ---------- */
+  function renderGroups(){
+    groupList.innerHTML = GROUPS.map((g) => {
+      const isMe = !!g.me;
+      const isAct = g.n === activeGroup;
+      const sub = isMe ? '正在展示 · 5 位成员' : g.sub;
+      return '<li class="group-item' + (isMe ? ' me' : '') + (isAct ? ' active' : '') + '" data-g="' + g.n + '">' +
+        '<span class="g-num">' + g.n + '</span>' +
+        '<span class="g-info"><b>第 ' + g.n + ' 组 · ' + g.name + '</b><small>' + sub + '</small></span>' +
+        (isAct
+          ? '<span class="g-eq" aria-hidden="true"><i></i><i></i><i></i></span>'
+          : (isMe
+            ? '<span class="g-eq" aria-hidden="true"><i></i><i></i><i></i></span>'
+            : '<svg class="g-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>')) +
+        '</li>';
+    }).join('');
+    groupList.querySelectorAll('.group-item').forEach((el) => {
+      el.addEventListener('click', () => {
+        const n = Number(el.dataset.g);
+        if (n !== 4) { goGroup(n); return; }
+        applyGroup(4, true);
+        closeSidebar();
+      });
+    });
+  }
+
+  /* ---------- 其他小组用新版展示页 ---------- */
+  function goGroup(n){
+    try {
+      const u = new URL('./', location.href);
+      u.hash = '';
+      const sc = new URLSearchParams(location.search).get('sharecode');
+      if (sc) u.searchParams.set('sharecode', sc);
+      u.searchParams.set('group', String(n));
+      location.href = u.toString();
+    } catch (err) {}
+  }
+
+  /* ---------- 切换小组视图（支持 ?group=1..8） ---------- */
+  function applyGroup(n, updateUrl){
+    const g = GROUPS[n - 1];
+    if (!g) return;
+    activeGroup = n;
+    const isMe = !!g.me;
+    document.body.classList.toggle('other-group', !isMe);
+    renderGroups();
+    if (isMe) {
+      groupEmpty.hidden = true;
+      nowLabel.innerHTML = '<i></i>NOW SHOWING · 第 4 组 弋云梦梵';
+      chipGroup.textContent = '弋云梦梵';
+      sideFootSpan.textContent = '第 4 组正在展示';
+      document.title = '第 4 组 · 弋云梦梵 | 营养午餐成果展';
+      const tc = $('trackCount'); if (tc) tc.textContent = '8 TRACKS';
+      switchTo(idx);
+      toast('正在展示第 4 组 · 弋云梦梵');
+    } else {
+      pause();
+      groupEmpty.hidden = false;
+      geBadge.textContent = '第 ' + n + ' 组';
+      geName.textContent = g.name;
+      const geP = groupEmpty.querySelector('p');
+      if (geP) geP.innerHTML = g.note
+        ? (g.sub + '<br>可以先看看第 4 组「弋云梦梵」的菜品营养动画')
+        : ('这个小组的展示内容还在筹备中<br>可以先看看第 4 组「弋云梦梵」的菜品营养动画');
+      nowLabel.innerHTML = '<i></i>NOW SHOWING · 第 ' + n + ' 组 ' + g.name;
+      chipGroup.textContent = g.name;
+      sideFootSpan.textContent = '第 ' + n + ' 组 · 内容筹备中';
+      document.title = '第 ' + n + ' 组 · ' + g.name + ' | 营养午餐成果展';
+      nowTitle.textContent = '第 ' + n + ' 组 · 内容筹备中';
+      slideMeta.textContent = '— / —';
+      stepInd.textContent = '— / —';
+      const tc = $('trackCount'); if (tc) tc.textContent = '0 TRACKS';
+      trackList.innerHTML = '<li class="track-empty">第 ' + n + ' 组还没有上线曲目<br>敬请期待</li>';
+      lyricsList.innerHTML = '<li class="ly-empty">这个小组的展示内容正在筹备中。<br>可以点击左侧第 4 组「弋云梦梵」，或使用网址参数 <b>?group=4</b> 直接打开。</li>';
+      updateProgress(0, 0);
+      curTime.textContent = '0:00';
+      durTime.textContent = '0:00';
+      toast('第 ' + n + ' 组 · ' + g.name + (g.note ? '，' + g.sub : '，内容筹备中'));
+    }
+    if (updateUrl) {
+      try {
+        const url = new URL(location.href);
+        if (n === 4) url.searchParams.delete('group'); else url.searchParams.set('group', n);
+        url.searchParams.delete('g');
+        history.replaceState(null, '', url.toString());
+      } catch (err) {}
+    }
+  }
+
+  geBack.addEventListener('click', () => applyGroup(4, true));
+
+  /* ---------- 渲染：菜品曲目 ---------- */
+  function renderTracks(){
+    trackList.innerHTML = SLIDES.map((s, i) => {
+      const active = i === idx;
+      return '<li class="track-item' + (active ? ' active' : '') + '" data-i="' + i + '">' +
+        '<span class="t-num">' + (i + 1) + '</span>' +
+        '<span class="t-info"><b>' + s.label + '</b><small>' + s.sub + '</small></span>' +
+        '<span class="mini-eq" aria-hidden="true"><i></i><i></i><i></i></span>' +
+        '<span class="t-dur">' + s.tag + '</span>' +
+        '</li>';
+    }).join('');
+    trackList.querySelectorAll('.track-item').forEach((el) => {
+      el.addEventListener('click', () => {
+        const i = Number(el.dataset.i);
+        if (i === idx) { togglePlay(); return; }
+        switchTo(i);
+        if (playing) startCurrent();
+      });
+    });
+    const actEl = trackList.querySelector('.track-item.active');
+    if (actEl) {
+      const ar = actEl.getBoundingClientRect(), lr = trackList.getBoundingClientRect();
+      if (ar.top < lr.top) trackList.scrollTop -= (lr.top - ar.top) + 4;
+      else if (ar.bottom > lr.bottom) trackList.scrollTop += (ar.bottom - lr.bottom) + 4;
+    }
+  }
+
+  /* ---------- 渲染：营养看点 ---------- */
+  function renderLyrics(){
+    const s = SLIDES[idx];
+    lyricsList.innerHTML = s.points.map((p, i) =>
+      '<li class="ly-item' + (i === 0 ? ' on' : '') + '" style="animation-delay:' + (i * 0.08) + 's">' + p + '</li>'
+    ).join('');
+  }
+
+  /* ---------- 渲染：顶部 / 步骤 ---------- */
+  function renderNow(){
+    const s = SLIDES[idx];
+    nowTitle.textContent = s.label + ' · ' + s.sub;
+    slideMeta.textContent = pad(idx + 1) + ' / ' + pad(SLIDES.length);
+    stepInd.textContent = pad(idx + 1) + ' / ' + pad(SLIDES.length);
+  }
+
+  /* ---------- 数字滚动 ---------- */
+  function runCounters(){
+    if (cntRaf) { cancelAnimationFrame(cntRaf); cntRaf = null; }
+    const els = slidesEls[idx].querySelectorAll('[data-count]');
+    if (!els.length) return;
+    const t0 = performance.now(), dur = 1100;
+    function step(now){
+      const p = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      els.forEach((el) => {
+        const target = parseFloat(el.dataset.count);
+        const dec = parseInt(el.dataset.dec || '0', 10);
+        el.textContent = (target === 0 ? 0 : target * e).toFixed(dec);
+      });
+      if (p < 1) cntRaf = requestAnimationFrame(step);
+      else { cntRaf = null; els.forEach((el) => { el.textContent = parseFloat(el.dataset.count).toFixed(parseInt(el.dataset.dec || '0', 10)); }); }
+    }
+    cntRaf = requestAnimationFrame(step);
+  }
+
+  /* ---------- 顶部进度 ---------- */
+  function updateProgress(cur, dur){
+    const pct = (dur && isFinite(dur)) ? Math.max(0, Math.min(100, cur / dur * 100)) : 0;
+    seekFill.style.width = pct + '%';
+    seekThumb.style.left = pct + '%';
+    curTime.textContent = fmt(cur);
+    if (dur && isFinite(dur)) durTime.textContent = fmt(dur);
+  }
+
+  /* ---------- 换幕 ---------- */
+  function slideDur(){
+    const s = SLIDES[idx];
+    if (s.audio && isFinite(audioEl.duration) && audioEl.duration > 0) return audioEl.duration;
+    return s.dur;
+  }
+  function switchTo(i){
+    idx = (i + SLIDES.length) % SLIDES.length;
+    slidesEls.forEach((el, k) => el.classList.toggle('active', k === idx));
+    elapsed = 0;
+    audioEl.pause();
+    const src = SLIDES[idx].audio || '';
+    if (src) {
+      if (audioSrc !== src) {
+        audioSrc = src;
+        audioEl.src = src;
+        audioEl.load();
+      }
+      try { audioEl.currentTime = 0; } catch (err) {}
+    }
+    renderTracks();
+    renderLyrics();
+    renderNow();
+    updateProgress(0, slideDur());
+    runCounters();
+  }
+
+  function updatePlayUI(){
+    document.body.classList.toggle('playing', playing);
+    playBtn.setAttribute('aria-label', playing ? '暂停' : '播放');
+  }
+
+  /* ---------- 当前幕开始播放（有录音走音频，其余按停留时长） ---------- */
+  function startCurrent(){
+    const s = SLIDES[idx];
+    if (s.audio) {
+      const p = audioEl.play();
+      if (p && p.catch) p.catch(() => {});
+    }
+    lastTs = 0;
+    startLoop();
+  }
+
+  /* ---------- 自动播放 ---------- */
+  function loop(ts){
+    rafId = null;
+    if (!playing) return;
+    const s = SLIDES[idx];
+    if (s.audio) {
+      updateProgress(audioEl.currentTime || 0, slideDur());
+      rafId = requestAnimationFrame(loop);
+      return;
+    }
+    if (!lastTs) lastTs = ts;
+    elapsed += Math.min(.5, (ts - lastTs) / 1000);
+    lastTs = ts;
+    const d = s.dur;
+    if (elapsed >= d) {
+      const last = idx === SLIDES.length - 1;
+      if (last && !autoLoop) {
+        elapsed = d;
+        updateProgress(d, d);
+        playing = false;
+        updatePlayUI();
+        return;
+      }
+      switchTo((idx + 1) % SLIDES.length);
+      if (playing) startCurrent();
+      return;
+    }
+    updateProgress(elapsed, d);
+    rafId = requestAnimationFrame(loop);
+  }
+  function startLoop(){
+    if (rafId) return;
+    lastTs = 0;
+    rafId = requestAnimationFrame(loop);
+  }
+  function play(){
+    const s = SLIDES[idx];
+    playing = true;
+    if (!s.audio && elapsed >= s.dur - 0.05) elapsed = 0;
+    updatePlayUI();
+    if (s.audio) {
+      if (audioEl.ended || (isFinite(audioEl.duration) && audioEl.currentTime >= audioEl.duration - 0.05)) {
+        try { audioEl.currentTime = 0; } catch (err) {}
+      }
+      const p = audioEl.play();
+      if (p && p.catch) p.catch(() => {});
+    } else {
+      updateProgress(elapsed, s.dur);
+    }
+    startLoop();
+  }
+  function pause(){
+    playing = false;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    audioEl.pause();
+    updatePlayUI();
+  }
+  function togglePlay(){
+    if (activeGroup !== 4) { toast('第 ' + activeGroup + ' 组内容还在筹备中'); return; }
+    playing ? pause() : play();
+  }
+
+  /* 录音自然播完：自动进入下一幕或停在末尾 */
+  audioEl.addEventListener('ended', () => {
+    if (!playing || !SLIDES[idx].audio) return;
+    const last = idx === SLIDES.length - 1;
+    const d = slideDur();
+    if (last && !autoLoop) {
+      elapsed = d;
+      updateProgress(d, d);
+      playing = false;
+      updatePlayUI();
+      return;
+    }
+    switchTo((idx + 1) % SLIDES.length);
+    if (playing) startCurrent();
+  });
+  audioEl.addEventListener('loadedmetadata', () => {
+    if (SLIDES[idx].audio) updateProgress(audioEl.currentTime || 0, slideDur());
+  });
+
+  /* ---------- 事件绑定 ---------- */
+  playBtn.addEventListener('click', togglePlay);
+  prevBtn.addEventListener('click', () => { switchTo(idx - 1); if (playing) startCurrent(); });
+  nextBtn.addEventListener('click', () => { switchTo(idx + 1); if (playing) startCurrent(); });
+
+  autoBtn.addEventListener('click', () => {
+    autoLoop = !autoLoop;
+    autoBtn.classList.toggle('on', autoLoop);
+    toast(autoLoop ? '已开启：播完自动进入下一幕' : '已关闭自动轮播，停在最后一幕');
+  });
+
+  seek.addEventListener('click', (e) => {
+    const r = seek.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    if (SLIDES[idx].audio) {
+      const d = slideDur();
+      try { audioEl.currentTime = ratio * d; } catch (err) {}
+      updateProgress(ratio * d, d);
+    } else {
+      elapsed = ratio * SLIDES[idx].dur;
+      updateProgress(elapsed, SLIDES[idx].dur);
+    }
+    lastTs = 0;
+  });
+
+  /* 侧边栏（移动端抽屉） */
+  function openSidebar(){ sidebar.classList.add('open'); sideOverlay.classList.add('show'); }
+  function closeSidebar(){ sidebar.classList.remove('open'); sideOverlay.classList.remove('show'); }
+  menuBtn.addEventListener('click', openSidebar);
+  sideOverlay.addEventListener('click', closeSidebar);
+
+  /* 键盘快捷键 */
+  document.addEventListener('keydown', (e) => {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.code === 'ArrowRight') { switchTo(idx + 1); if (playing) startCurrent(); }
+    else if (e.code === 'ArrowLeft') { switchTo(idx - 1); if (playing) startCurrent(); }
+  });
+
+  /* ---------- 其他组上线状态（供侧边栏显示） ---------- */
+  async function loadStatus(){
+    let idx = null;
+    const sc = new URLSearchParams(location.search).get('sharecode');
+    const base = /(^|\.)github\.io$/i.test(location.hostname)
+      ? 'https://a388bba54b7adaccc.app.workbuddy.host' : '';
+    try {
+      const r = await fetch(base + '/api/index' + (sc ? '?sharecode=' + encodeURIComponent(sc) : ''), {cache:'no-store'});
+      if (r.ok) idx = await r.json();
+    } catch (err) {}
+    if (!idx || !idx.groups) {
+      try {
+        const r = await fetch('data/groups/index.json?ts=' + Date.now(), {cache:'no-store'});
+        if (r.ok) idx = await r.json();
+      } catch (err) {}
+    }
+    if (!idx || !idx.groups) return;
+    GROUPS.forEach((g) => {
+      const d = idx.groups[String(g.n)];
+      if (!d || g.me) return;
+      if (d.name) g.name = d.name;
+      if (d.hasContent) {
+        g.sub = '已上线 · ' + (d.count || 0) + ' 道菜' + (d.hasAudio ? ' · 有录音' : '');
+      } else if (g.note) {
+        g.sub = g.n === 3 ? '该组已自愿放弃展示' : '该组内容暂未收录';
+      } else {
+        g.sub = '内容筹备中';
+      }
+    });
+    renderGroups();
+  }
+
+  /* ---------- 初始化 ---------- */
+  if (activeGroup !== 4) { goGroup(activeGroup); return; }
+  document.title = '第 4 组 · 弋云梦梵 | 营养午餐成果展';
+  renderGroups();
+  switchTo(0);
+  updatePlayUI();
+  loadStatus();
+})();
+</script>
+</body>
+</html>
