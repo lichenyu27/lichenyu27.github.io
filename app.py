@@ -37,6 +37,9 @@ BASE_GROUPS = {
     8: "喜新玫瑰",
 }
 
+# 不参与上传的小组：第 3 组已自愿放弃展示（前端同步禁用选项）
+LOCKED_UPLOAD_GROUPS = {3}
+
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = MAX_FILE_BYTES + 2 * 1024 * 1024
 _upload_lock = threading.Lock()
@@ -194,6 +197,8 @@ def api_upload():
         return fail("请选择小组")
     if n < 1 or n > 8:
         return fail("请选择 1~8 组")
+    if n in LOCKED_UPLOAD_GROUPS:
+        return fail(f"第 {n} 组已自愿放弃展示，不参与作品上传", 403)
 
     code_err = verify_code(n, request.form.get("code"))
     if code_err:

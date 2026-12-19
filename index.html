@@ -404,7 +404,7 @@ input[type=text]:focus,select:focus{border-color:var(--carrot);box-shadow:0 0 0 
   <div class="empty-card" id="emptyView" hidden>
     <div class="empty-ico">空</div>
     <h2 id="emptyTitle">这一组还没有上传作品</h2>
-    <p>菜单还没传上来，<br>可以先看看别的组，或者直接帮这一组上传。</p>
+    <p id="emptyDesc">菜单还没传上来，<br>可以先看看别的组，或者直接帮这一组上传。</p>
     <a class="btn primary" id="emptyUpload" href="./">去上传</a>
   </div>
 
@@ -477,6 +477,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   'use strict';
   const $ = (s) => document.querySelector(s);
   const BASE_GROUPS = {1:'林霄树卫',2:'山阴豫才',3:'自愿放弃',4:'弋云梦梵',5:'破冰掀浪',6:'水墨云图',7:'暂未收录',8:'喜新玫瑰'};
+  // 不参与上传的小组（前端提示 + 禁用选项，后端 /api/upload 同步拦截）
+  const LOCKED_UPLOAD = {3:'第 3 组已自愿放弃展示，不参与作品上传'};
   const PROD_BACKEND = 'https://a388bba54b7adaccc.app.workbuddy.host';
   const PROD_SHARE = 'K6D2YAGTFV';
   const qs = new URLSearchParams(location.search);
@@ -619,15 +621,24 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       return '<a href="?group=' + n + '">第 ' + n + ' 组 · ' + esc(g.name) + ' ↗</a>';
     }).join('');
   }
+  function optionLabel(n, groups){
+    const g = (groups && groups[String(n)]) || {};
+    const nm = g.name || BASE_GROUPS[n];
+    const tail = LOCKED_UPLOAD[n] ? '（不参与上传）' : (g.hasContent ? '（已上传）' : '');
+    return '第 ' + n + ' 组 · ' + nm + tail;
+  }
   function refreshOptionLabels(groups){
     document.querySelectorAll('#groupSel option').forEach(o => {
       const n = o.value, g = groups[n] || {};
-      const nm = g.name || BASE_GROUPS[n];
-      o.dataset.name = nm;
-      o.textContent = '第 ' + n + ' 组 · ' + nm + (g.hasContent ? '（已上传）' : '');
+      o.dataset.name = g.name || BASE_GROUPS[n];
+      o.textContent = optionLabel(n, groups);
     });
   }
   async function loadGroupIntoForm(n){
+    if(LOCKED_UPLOAD[n]){
+      setMsg(LOCKED_UPLOAD[n] + '，请选择其他小组');
+      return;
+    }
     const seq = ++loadSeq;
     const sel = $('#groupSel');
     const opt = sel.querySelector('option[value="' + n + '"]');
@@ -665,16 +676,17 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     const groups = idx.groups || {};
     const sel = $('#groupSel');
     sel.innerHTML = [1,2,3,4,5,6,7,8].map(n => {
-      const g = groups[String(n)] || {};
-      const nm = g.name || BASE_GROUPS[n];
-      return '<option value="' + n + '" data-name="' + esc(nm) + '">第 ' + n + ' 组 · ' + esc(nm) + (g.hasContent ? '（已上传）' : '') + '</option>';
+      const lock = !!LOCKED_UPLOAD[n];
+      return '<option value="' + n + '" data-name="' + esc((groups[String(n)] || {}).name || BASE_GROUPS[n]) + '"' +
+        (lock ? ' disabled' : '') + '>' + esc(optionLabel(n, groups)) + '</option>';
     }).join('');
-    if(uploadPrefill) sel.value = String(uploadPrefill);
+    if(uploadPrefill && !LOCKED_UPLOAD[uploadPrefill]) sel.value = String(uploadPrefill);
     else {
-      try{
-        const saved = localStorage.getItem('lunch_upload_group');
-        if(saved && groups[saved]) sel.value = saved;
-      }catch(e){}
+      let saved = null;
+      try{ saved = localStorage.getItem('lunch_upload_group'); }catch(e){}
+      if(saved && groups[saved] && !LOCKED_UPLOAD[saved]) sel.value = saved;
+      else sel.value = '1';
+      if(LOCKED_UPLOAD[uploadPrefill]) setMsg(LOCKED_UPLOAD[uploadPrefill] + '，已为你切换到第 1 组');
     }
     await loadGroupIntoForm(Number(sel.value));
     renderExisting(groups);
@@ -711,6 +723,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       e.preventDefault();
       setMsg('');
       const n = Number(sel.value);
+      if(LOCKED_UPLOAD[n]){ setMsg(LOCKED_UPLOAD[n]); return; }
       const name = $('#groupName').value.replace(/\s+/g, ' ').trim();
       if(!name){ setMsg('请填写小组名'); $('#groupName').focus(); return; }
       if(!currentDishes.length){ setMsg('请至少添加 1 道菜品'); $('#dishInput').focus(); return; }
@@ -851,11 +864,20 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 
     const idx = await fetchIndex();
     renderNav(n, idx.groups || {});
+    const locked = !!LOCKED_UPLOAD[n];
+    $('#emptyUpload').hidden = locked;
+    $('#vUploadLink').hidden = locked;
+    if(locked){
+      $('#emptyTitle').textContent = '第 ' + n + ' 组已自愿放弃展示';
+      $('#emptyDesc').innerHTML = '这一组自愿放弃参加本次展示，不参与作品上传，<br>可以去看看其他小组。';
+    } else {
+      $('#emptyTitle').textContent = '第 ' + n + ' 组还没有上传作品';
+      $('#emptyDesc').innerHTML = '菜单还没传上来，<br>可以先看看别的组，或者直接帮这一组上传。';
+    }
     const data = await fetchGroup(n);
     if(!data){
       $('#emptyView').hidden = false;
       $('#coverCard').hidden = true;
-      $('#emptyTitle').textContent = '第 ' + n + ' 组还没有上传作品';
       renderNav(n, idx.groups || {});
       return;
     }
