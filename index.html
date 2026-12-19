@@ -351,9 +351,9 @@ input[type=text]:focus,select:focus{border-color:var(--carrot);box-shadow:0 0 0 
         <div class="convert-tip">
           <div>
             <b>录音不是 MP3，或者打不开？</b>
-            <span>用「格式工厂」转成 MP3 再上传：添加文件 → 选择「MP3」→ 确定转换</span>
+            <span>用「格式工厂网页版」转成 MP3：选「音频格式转换」→ 添加文件 → 选 MP3 → 转换并下载</span>
           </div>
-          <a class="link-btn" href="https://www.pcfreetime.com/" target="_blank" rel="noopener">打开格式工厂官网 ↗</a>
+          <a class="link-btn" href="https://z.pcgeshi.com/" target="_blank" rel="noopener noreferrer">打开格式工厂网页版 ↗</a>
         </div>
       </div>
 
@@ -377,7 +377,7 @@ input[type=text]:focus,select:focus{border-color:var(--carrot);box-shadow:0 0 0 
       </ol>
       <div class="side-note">
         <b>音频小贴士</b>
-        <p>这里只收 MP3，而且只收 1 个文件；m4a、wav、微信语音等格式请先用格式工厂转换。选好文件后可以在本页先试听一遍。</p>
+        <p>这里只收 MP3，而且只收 1 个文件；m4a、wav、微信语音等格式请先用格式工厂网页版转换（不用装软件）。选好文件后可以在本页先试听一遍。</p>
       </div>
       <div class="side-links" id="existingLinks" hidden></div>
     </aside>
@@ -553,7 +553,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   }
   function pickAudio(file){
     if(!file) return;
-    if(!/\.mp3$/i.test(file.name)){ setMsg('只支持 MP3 格式，请先用格式工厂转成 MP3 再上传'); return; }
+    if(!/\.mp3$/i.test(file.name)){ setMsg('只支持 MP3 格式，请先用格式工厂网页版转成 MP3 再上传'); return; }
     if(file.size > 30 * 1024 * 1024){ setMsg('文件超过 30MB，请剪短一点再传'); return; }
     if(file.size <= 0){ setMsg('这个文件是空的，请重新选择'); return; }
     audioFile = file;
