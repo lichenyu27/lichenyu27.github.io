@@ -2,11 +2,10 @@
   "group": 2,
   "name": "山阴豫才",
   "dishes": [
-    "测试菜一",
-    "测试菜二"
+    "手机测试菜"
   ],
   "audio": "audio/groups/2.mp3",
   "audioName": "qr_test.mp3",
   "duration": 2.0,
-  "updatedAt": "2026-12-19T12:56:30+08:00"
+  "updatedAt": "2026-12-19T12:57:57+08:00"
 }
