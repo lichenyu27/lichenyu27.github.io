@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F3E8D2">
+<title>营养午餐 · 成果展示</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FBF4E6' stroke='%23D5512D' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%236E8C49' stroke-width='4' stroke-dasharray='8 6'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23E7A23C'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#F3E8D2;
+  --paper:#FFFBF1;
+  --ink:#3B2E22;
+  --ink-2:#6B5947;
+  --ink-3:#9A8773;
+  --tomato:#D5512D;
+  --tomato-dark:#B8431F;
+  --tomato-soft:#F8DDD0;
+  --carrot:#E7A23C;
+  --carrot-soft:#FBEBCF;
+  --olive:#6E8C49;
+  --olive-soft:#E7EFD8;
+  --line:rgba(92,69,44,.14);
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  --ease:cubic-bezier(.22,.9,.28,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--sans);color:var(--ink);min-height:100svh;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(circle at 8% 4%, rgba(255,255,255,.8), transparent 34%),
+    radial-gradient(circle at 94% 10%, rgba(231,162,60,.28), transparent 34%),
+    radial-gradient(circle at 4% 90%, rgba(110,140,73,.2), transparent 38%),
+    radial-gradient(circle at 96% 88%, rgba(213,81,45,.12), transparent 34%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  padding:24px 18px 52px;
+}
+a{color:inherit}
+button,input,select{font-family:inherit;color:inherit}
+button{cursor:pointer}
+svg{display:block}
+::selection{background:var(--tomato);color:#fff}
+
+/* ---------- 顶栏 ---------- */
+.site-head{max-width:1120px;margin:0 auto 26px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand-mark{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#F6C987,#E7A23C 55%,#D5512D);display:grid;place-items:center;box-shadow:0 8px 18px rgba(184,67,31,.25);flex:none}
+.brand-mark svg{width:22px;height:22px;color:#FFFBF1}
+.brand b{display:block;font-family:var(--serif);font-size:1.05rem;letter-spacing:.05em;line-height:1.25}
+.brand small{display:block;font-size:.62rem;letter-spacing:.16em;color:var(--ink-3);margin-top:2px}
+.head-tag{font-size:.72rem;letter-spacing:.12em;color:var(--ink-2);background:rgba(255,251,241,.7);border:1px solid var(--line);padding:7px 13px;border-radius:999px;white-space:nowrap}
+
+/* ---------- 通用卡片/按钮 ---------- */
+.card{
+  background:rgba(255,251,241,.93);border:1px solid var(--line);border-radius:26px;
+  box-shadow:0 22px 54px rgba(96,68,34,.14);padding:26px;
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:999px;
+  padding:11px 22px;font-size:.92rem;font-weight:700;letter-spacing:.02em;text-decoration:none;
+  transition:transform .25s var(--ease),box-shadow .25s,background .25s,opacity .25s;white-space:nowrap;
+}
+.btn:active{transform:translateY(1px) scale(.985)}
+.btn.primary{background:linear-gradient(135deg,#E8753F,var(--tomato) 55%,var(--tomato-dark));color:#FFF8EC;box-shadow:0 12px 26px rgba(184,67,31,.32)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(184,67,31,.38)}
+.btn.primary[disabled]{opacity:.6;cursor:wait;transform:none}
+.btn.ghost{background:rgba(255,251,241,.85);border:1px solid rgba(92,69,44,.22);color:var(--ink);font-weight:600}
+.btn.ghost:hover{border-color:var(--tomato);color:var(--tomato-dark);background:#fff}
+.btn.sm{padding:8px 16px;font-size:.82rem}
+
+/* ============ 上传页 ============ */
+.upload-wrap{max-width:1120px;margin:0 auto}
+.up-hero{text-align:center;margin-bottom:24px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.74rem;letter-spacing:.2em;color:var(--tomato-dark);font-weight:700;background:var(--tomato-soft);padding:6px 14px;border-radius:999px}
+.up-hero h1{font-family:var(--serif);font-size:clamp(1.9rem,4.2vw,2.8rem);letter-spacing:.06em;margin:14px 0 8px}
+.up-hero p{color:var(--ink-2);font-size:.92rem;line-height:1.8}
+
+.up-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.field{display:block;margin-bottom:22px}
+.lab{display:flex;align-items:center;gap:6px;font-size:.86rem;font-weight:700;margin-bottom:9px;flex-wrap:wrap}
+.lab i{font-style:normal;color:var(--tomato);font-weight:800}
+.lab em{font-style:normal;font-weight:400;font-size:.74rem;color:var(--ink-3);margin-left:4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+input[type=text],select{
+  width:100%;padding:12px 15px;border-radius:14px;border:1.5px solid rgba(92,69,44,.18);
+  background:#FFFDF7;font-size:.95rem;outline:none;transition:border-color .2s,box-shadow .2s;
+}
+select{appearance:none;-webkit-appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236B5947' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;padding-right:38px;
+}
+input[type=text]::placeholder{color:#B6A590}
+input[type=text]:focus,select:focus{border-color:var(--carrot);box-shadow:0 0 0 4px rgba(231,162,60,.18);background:#fff}
+
+.dish-input-row{display:flex;gap:10px}
+.dish-input-row input{flex:1;min-width:0}
+.dish-input-row .btn{padding:10px 18px;flex:none}
+.dish-list{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px;list-style:none}
+.dish-chip{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 7px 7px 14px;border-radius:999px;
+  background:linear-gradient(135deg,var(--carrot-soft),var(--tomato-soft));border:1px solid rgba(213,81,45,.16);
+  font-size:.9rem;font-weight:600;animation:chipIn .28s var(--ease);
+}
+.dish-chip button{
+  width:20px;height:20px;border-radius:50%;border:none;background:rgba(213,81,45,.14);color:var(--tomato-dark);
+  font-size:.82rem;line-height:1;display:grid;place-items:center;transition:background .2s,color .2s;
+}
+.dish-chip button:hover{background:var(--tomato);color:#fff}
+@keyframes chipIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.hint{font-size:.75rem;color:var(--ink-3);margin-top:8px;line-height:1.6}
+
+.dropzone{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;
+  border:1.8px dashed rgba(184,67,31,.36);border-radius:18px;background:rgba(251,235,207,.35);
+  padding:24px 16px;cursor:pointer;transition:border-color .2s,background .2s,transform .2s;
+}
+.dropzone:hover,.dropzone.drag{border-color:var(--tomato);background:rgba(248,221,208,.45)}
+.dropzone.drag{transform:scale(.995)}
+.dropzone.has-file{border-style:solid;border-color:rgba(110,140,73,.55);background:rgba(231,239,216,.5)}
+.dz-ico{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--carrot),var(--tomato));color:#FFF8EC;display:grid;place-items:center;font-size:1.05rem;margin-bottom:3px;box-shadow:0 8px 18px rgba(184,67,31,.24)}
+.dz-main{font-size:.92rem;font-weight:700;word-break:break-all}
+.dz-sub{font-size:.74rem;color:var(--ink-3)}
+
+.audio-preview{margin-top:12px;background:#FFFDF7;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.audio-preview .ap-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:.8rem}
+.ap-name{font-weight:700;word-break:break-all;flex:1;min-width:0}
+.ap-size{color:var(--ink-3);flex:none}
+.audio-preview audio{width:100%;height:36px;display:block}
+
+.convert-tip{
+  margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:rgba(231,239,216,.65);border:1px solid rgba(110,140,73,.22);border-radius:16px;padding:12px 15px;
+}
+.convert-tip b{display:block;font-size:.83rem;margin-bottom:2px}
+.convert-tip span{font-size:.75rem;color:var(--ink-2);line-height:1.6}
+.link-btn{background:#fff;border:1px solid rgba(110,140,73,.4);color:#44602C;padding:9px 15px;font-size:.8rem;font-weight:700;text-decoration:none;border-radius:999px;flex:none;transition:background .2s,transform .2s}
+.link-btn:hover{background:#F2F8E8;transform:translateY(-1px)}
+
+.code-field input{max-width:280px;letter-spacing:.18em;font-weight:700}
+.form-foot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:4px}
+.form-foot .btn.primary{padding:13px 34px;font-size:1rem}
+.form-msg{font-size:.82rem;color:#B3261E;line-height:1.6;min-height:1em;flex:1;min-width:180px}
+.form-msg.ok{color:#44602C}
+.form-msg.info{color:var(--ink-2)}
+
+.side-card h3{font-family:var(--serif);font-size:1.12rem;letter-spacing:.06em;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.side-card h3::before{content:"";width:6px;height:18px;border-radius:4px;background:linear-gradient(180deg,var(--carrot),var(--tomato))}
+.steps{list-style:none;display:flex;flex-direction:column;gap:14px}
+.steps li{display:flex;align-items:flex-start;gap:10px}
+.steps li b{display:block;font-size:.86rem;letter-spacing:.03em;margin-bottom:2px}
+.steps li span{display:block;font-size:.76rem;color:var(--ink-2);line-height:1.65}
+.steps li::before{
+  content:attr(data-no);width:28px;height:28px;border-radius:10px;flex:none;display:grid;place-items:center;
+  font-family:var(--serif);font-weight:700;font-size:.74rem;color:var(--tomato-dark);background:var(--tomato-soft);
+}
+.side-note{margin-top:18px;background:rgba(231,239,216,.55);border:1px solid rgba(110,140,73,.2);border-radius:16px;padding:13px 14px}
+.side-note b{display:block;font-size:.82rem;margin-bottom:4px;color:#44602C}
+.side-note p{font-size:.74rem;color:var(--ink-2);line-height:1.75}
+.side-links{margin-top:18px;display:flex;flex-direction:column;gap:8px}
+.side-links b{font-size:.76rem;color:var(--ink-3);letter-spacing:.08em;margin-bottom:2px}
+.side-links a{font-size:.82rem;font-weight:600;color:var(--tomato-dark);text-decoration:none;padding:8px 12px;border-radius:12px;background:rgba(248,221,208,.45);transition:background .2s,transform .2s}
+.side-links a:hover{background:var(--tomato-soft);transform:translateX(2px)}
+
+/* ---------- 成功弹窗 ---------- */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(59,46,34,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fadeIn .25s}
+.modal-card{width:min(430px,100%);background:var(--paper);border-radius:28px;padding:34px 28px 28px;text-align:center;box-shadow:0 30px 80px rgba(48,34,20,.35);animation:popIn .38s var(--ease)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.ok-badge{width:64px;height:64px;border-radius:50%;margin:0 auto 16px;background:linear-gradient(135deg,#8FB066,#6E8C49);display:grid;place-items:center;box-shadow:0 14px 30px rgba(110,140,73,.35)}
+.ok-badge svg{width:30px;height:30px;color:#fff}
+.modal-card h2{font-family:var(--serif);font-size:1.5rem;letter-spacing:.04em;line-height:1.4;margin-bottom:8px}
+.modal-card p{font-size:.86rem;color:var(--ink-2);line-height:1.8;margin-bottom:22px}
+.modal-actions{display:flex;flex-direction:column;gap:10px}
+.modal-actions .btn{width:100%}
+
+/* ============ 展示页 ============ */
+.view-wrap{max-width:940px;margin:0 auto}
+.cover-card{
+  position:relative;background:var(--paper);border-radius:32px;overflow:hidden;
+  padding:clamp(28px,5vw,54px) clamp(20px,6vw,64px) clamp(24px,4vw,38px);
+  border:1px solid rgba(213,81,45,.22);box-shadow:0 30px 74px rgba(96,68,34,.2);
+}
+.cover-card::before{content:"";position:absolute;inset:13px;border:1.5px dashed rgba(213,81,45,.26);border-radius:22px;pointer-events:none}
+.cover-card::after{
+  content:"";position:absolute;left:-90px;top:-90px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(231,162,60,.22),transparent 68%);pointer-events:none;
+}
+.cover-deco{position:absolute;right:-70px;bottom:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(110,140,73,.18),transparent 68%);pointer-events:none}
+.cover-inner{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center}
+.cover-eyebrow{font-size:.76rem;letter-spacing:.22em;color:var(--tomato-dark);font-weight:700;display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.cover-eyebrow::before,.cover-eyebrow::after{content:"";width:26px;height:1.5px;background:rgba(213,81,45,.4);border-radius:2px}
+.group-block{margin-top:18px}
+.g-no{
+  display:inline-block;font-family:var(--serif);font-size:.86rem;font-weight:700;letter-spacing:.2em;
+  color:#FFF8EC;background:linear-gradient(135deg,var(--carrot),var(--tomato));padding:5px 16px;border-radius:999px;
+  box-shadow:0 8px 18px rgba(184,67,31,.22);
+}
+.group-block h1{font-family:var(--serif);font-size:clamp(2.1rem,6vw,3.5rem);letter-spacing:.12em;line-height:1.35;margin-top:12px;text-indent:.12em;color:var(--ink)}
+
+.ornament{display:flex;align-items:center;gap:10px;margin:18px 0 4px;width:min(320px,80%)}
+.ornament::before,.ornament::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(92,69,44,.28))}
+.ornament::after{background:linear-gradient(90deg,rgba(92,69,44,.28),transparent)}
+.ornament i{width:7px;height:7px;border-radius:50%;background:var(--carrot);box-shadow:10px 0 0 var(--tomato),-10px 0 0 var(--olive)}
+
+.menu-block{width:100%;margin-top:16px}
+.menu-title{display:inline-flex;align-items:center;gap:10px;font-family:var(--serif);font-size:1.02rem;letter-spacing:.3em;color:var(--ink-2);margin-bottom:16px;text-indent:.3em}
+.menu-title i{width:5px;height:5px;border-radius:50%;background:var(--tomato);opacity:.75}
+.menu-title em{font-style:normal;font-size:.62rem;letter-spacing:.24em;color:var(--ink-3);font-family:var(--sans)}
+.menu-list{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 34px;width:100%;max-width:660px;margin:0 auto;text-align:left}
+.menu-list li{
+  display:flex;align-items:baseline;gap:12px;padding:12px 6px 12px 2px;
+  border-bottom:1px dashed rgba(92,69,44,.18);animation:menuIn .45s var(--ease) both;
+}
+.menu-list li:nth-child(1){animation-delay:.05s}.menu-list li:nth-child(2){animation-delay:.11s}.menu-list li:nth-child(3){animation-delay:.17s}
+.menu-list li:nth-child(4){animation-delay:.23s}.menu-list li:nth-child(5){animation-delay:.29s}.menu-list li:nth-child(6){animation-delay:.35s}
+.menu-list li:nth-child(7){animation-delay:.41s}.menu-list li:nth-child(8){animation-delay:.47s}.menu-list li:nth-child(9){animation-delay:.53s}
+.menu-list li:nth-child(10){animation-delay:.59s}.menu-list li:nth-child(11){animation-delay:.65s}.menu-list li:nth-child(12){animation-delay:.71s}
+@keyframes menuIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.m-no{font-family:var(--serif);font-size:.78rem;font-weight:700;color:var(--carrot);flex:none;letter-spacing:.06em;min-width:24px}
+.m-name{font-family:var(--serif);font-size:clamp(1.15rem,2.6vw,1.42rem);font-weight:700;letter-spacing:.08em;line-height:1.5;color:var(--ink);word-break:break-all}
+
+.cover-audio{
+  margin-top:26px;width:min(560px,100%);display:flex;align-items:center;gap:14px;
+  background:linear-gradient(135deg,#FDF4E3,#F8EAD2);border:1px solid rgba(92,69,44,.14);
+  border-radius:999px;padding:9px 20px 9px 10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 10px 24px rgba(96,68,34,.1);
+}
+.ap-play{
+  width:46px;height:46px;border-radius:50%;border:none;flex:none;display:grid;place-items:center;
+  background:linear-gradient(135deg,#E8753F,var(--tomato) 55%,var(--tomato-dark));color:#FFF8EC;
+  box-shadow:0 10px 20px rgba(184,67,31,.3);transition:transform .25s var(--ease);
+}
+.ap-play:hover{transform:scale(1.06)}
+.ap-play:active{transform:scale(.96)}
+.ap-play svg{width:20px;height:20px}
+.ap-play .ico-pause{display:none}
+.ap-play.playing .ico-play{display:none}
+.ap-play.playing .ico-pause{display:block}
+.ap-info{flex:1;min-width:0;text-align:left}
+.ap-title{font-size:.8rem;font-weight:700;letter-spacing:.04em;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-bar{position:relative;height:16px;display:flex;align-items:center;cursor:pointer}
+.ap-bar::before{content:"";position:absolute;left:0;right:0;height:5px;border-radius:99px;background:rgba(92,69,44,.14)}
+.ap-bar span{position:relative;display:block;height:5px;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--carrot),var(--tomato));transition:width .12s linear}
+.ap-time{font-size:.74rem;color:var(--ink-2);flex:none;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.cover-tip{margin-top:24px;font-size:.82rem;color:var(--ink-3)}
+.cover-tip a{color:var(--tomato-dark);font-weight:700}
+
+.cover-foot{
+  width:100%;margin-top:28px;padding-top:18px;border-top:1px solid rgba(92,69,44,.1);
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+.group-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gn-label{font-size:.72rem;color:var(--ink-3);letter-spacing:.08em;margin-right:2px}
+.gn-dot{
+  width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.74rem;font-weight:700;
+  text-decoration:none;color:var(--ink-2);background:rgba(251,235,207,.7);border:1px solid rgba(92,69,44,.14);
+  transition:transform .2s,background .2s,border-color .2s;
+}
+.gn-dot:hover{transform:translateY(-2px);border-color:var(--carrot)}
+.gn-dot.active{background:linear-gradient(135deg,var(--carrot),var(--tomato));color:#fff;border-color:transparent;box-shadow:0 6px 14px rgba(184,67,31,.26)}
+.gn-dot.off{opacity:.48}
+.gn-dot.off:hover{opacity:.75}
+
+.empty-card{
+  background:var(--paper);border-radius:30px;border:1px solid var(--line);box-shadow:0 24px 60px rgba(96,68,34,.16);
+  padding:56px 26px;text-align:center;
+}
+.empty-ico{width:64px;height:64px;border-radius:50%;margin:0 auto 18px;background:var(--carrot-soft);display:grid;place-items:center;color:var(--carrot);font-size:1.5rem;font-family:var(--serif);font-weight:700}
+.empty-card h2{font-family:var(--serif);font-size:1.5rem;letter-spacing:.05em;margin-bottom:8px}
+.empty-card p{font-size:.86rem;color:var(--ink-2);line-height:1.8;margin-bottom:22px}
+
+@media (max-width:860px){
+  body{padding:16px 12px 40px}
+  .up-grid{grid-template-columns:1fr}
+  .card{padding:20px;border-radius:22px}
+  .row2{grid-template-columns:1fr;gap:0}
+  .head-tag{display:none}
+  .cover-foot{flex-direction:column;align-items:center}
+  .cover-audio{padding:8px 14px 8px 8px}
+  .menu-list{grid-template-columns:1fr;max-width:none}
+}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <a class="brand" href="./" aria-label="营养午餐成果展">
+    <span class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2" stroke-dasharray="2.4 2.6"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>
+      </svg>
+    </span>
+    <span><b>营养午餐 · 成果展</b><small>YUYUNMENGFAN · SHOWCASE</small></span>
+  </a>
+  <span class="head-tag">六年级《营养午餐》项目化学习</span>
+</header>
+
+<!-- ================= 上传页 ================= -->
+<section class="upload-wrap" id="uploadView" hidden>
+  <div class="up-hero">
+    <span class="eyebrow">作品上传</span>
+    <h1>上传本组作品</h1>
+    <p>选好小组，填上今天的菜单，再传一段介绍录音，提交后就会生成你们组的展示页。</p>
+  </div>
+
+  <div class="up-grid">
+    <form class="card" id="uploadForm" novalidate>
+      <div class="row2">
+        <label class="field">
+          <span class="lab">小组 <i>*</i></span>
+          <select id="groupSel" aria-label="选择小组"></select>
+        </label>
+        <label class="field">
+          <span class="lab">小组名 <i>*</i></span>
+          <input id="groupName" type="text" maxlength="16" placeholder="例如：弋云梦梵" autocomplete="off">
+        </label>
+      </div>
+      <p class="hint" id="groupStatus" style="margin-top:-12px;margin-bottom:18px"></p>
+
+      <div class="field">
+        <span class="lab">今日菜品 <i>*</i><em>只填菜名，不用写用料；至少 1 道，最多 12 道</em></span>
+        <div class="dish-input-row">
+          <input id="dishInput" type="text" maxlength="16" placeholder="输入菜名，按回车或点添加，例如：红烧鸡翅" autocomplete="off">
+          <button type="button" class="btn ghost" id="dishAdd">＋ 添加</button>
+        </div>
+        <ul class="dish-list" id="dishList"></ul>
+        <p class="hint" id="dishHint">还没有添加菜品</p>
+      </div>
+
+      <div class="field">
+        <span class="lab">介绍音频 <i>*</i><em>只能传 1 个文件，必须是 MP3 格式</em></span>
+        <label class="dropzone" id="dropzone" for="audioInput">
+          <input id="audioInput" type="file" accept=".mp3,audio/mpeg" hidden>
+          <span class="dz-ico">♪</span>
+          <span class="dz-main" id="dzMain">点击选择 MP3 文件</span>
+          <span class="dz-sub" id="dzSub">或把文件拖到这里 · 单个不超过 30MB</span>
+        </label>
+        <div class="audio-preview" id="audioPreview" hidden>
+          <div class="ap-row"><span class="ap-name" id="apName"></span><span class="ap-size" id="apSize"></span></div>
+          <audio id="apAudio" controls preload="metadata"></audio>
+        </div>
+        <div class="convert-tip">
+          <div>
+            <b>录音不是 MP3，或者打不开？</b>
+            <span>用「格式工厂」转成 MP3 再上传：添加文件 → 选择「MP3」→ 确定转换</span>
+          </div>
+          <a class="link-btn" href="https://www.pcfreetime.com/" target="_blank" rel="noopener">打开格式工厂官网 ↗</a>
+        </div>
+      </div>
+
+      <div class="field code-field">
+        <label class="lab" for="codeInput">小组口令 <i>*</i><em>找老师或第 4 组领取</em></label>
+        <input id="codeInput" type="text" maxlength="12" placeholder="输入本组口令" autocomplete="off">
+      </div>
+
+      <div class="form-foot">
+        <button class="btn primary" id="submitBtn" type="submit"><span id="submitLabel">提交作品</span></button>
+        <p class="form-msg" id="formMsg" role="alert"></p>
+      </div>
+    </form>
+
+    <aside class="card side-card">
+      <h3>三步完成</h3>
+      <ol class="steps">
+        <li data-no="01"><div><b>填菜单</b><span>把今天午餐的菜名逐个加进去，只写菜名就行</span></div></li>
+        <li data-no="02"><div><b>传录音</b><span>手机录好一段介绍，转成 MP3 格式后选文件</span></div></li>
+        <li data-no="03"><div><b>提交上线</b><span>提交成功后几秒就能打开你们组的展示页</span></div></li>
+      </ol>
+      <div class="side-note">
+        <b>音频小贴士</b>
+        <p>这里只收 MP3，而且只收 1 个文件；m4a、wav、微信语音等格式请先用格式工厂转换。选好文件后可以在本页先试听一遍。</p>
+      </div>
+      <div class="side-links" id="existingLinks" hidden></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= 展示页 ================= -->
+<section class="view-wrap" id="viewView" hidden>
+  <div class="empty-card" id="emptyView" hidden>
+    <div class="empty-ico">空</div>
+    <h2 id="emptyTitle">这一组还没有上传作品</h2>
+    <p>菜单和录音还没传上来，<br>可以先看看别的组，或者直接帮这一组上传。</p>
+    <a class="btn primary" id="emptyUpload" href="./">去上传</a>
+  </div>
+
+  <article class="cover-card" id="coverCard" hidden>
+    <span class="cover-deco" aria-hidden="true"></span>
+    <div class="cover-inner">
+      <div class="cover-eyebrow">六年级《营养午餐》项目化学习 · 成果展示</div>
+      <div class="group-block">
+        <span class="g-no" id="vGroupNo">第 4 组</span>
+        <h1 id="vGroupName">弋云梦梵</h1>
+      </div>
+      <div class="ornament" aria-hidden="true"><i></i></div>
+
+      <section class="menu-block" aria-label="今日菜单">
+        <div class="menu-title"><i></i><span>今日菜单</span><em>MENU</em><i></i></div>
+        <ol class="menu-list" id="menuList"></ol>
+      </section>
+
+      <div class="cover-audio" id="coverAudio" hidden>
+        <button class="ap-play" id="vPlay" type="button" aria-label="播放介绍录音">
+          <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+          <svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg>
+        </button>
+        <div class="ap-info">
+          <div class="ap-title" id="vAudioTitle">小组介绍录音</div>
+          <div class="ap-bar" id="vBar" role="slider" aria-label="播放进度"><span id="vFill"></span></div>
+        </div>
+        <span class="ap-time" id="vTime">0:00 / 0:00</span>
+        <audio id="vAudio" preload="metadata"></audio>
+      </div>
+      <p class="cover-tip" id="coverTip" hidden></p>
+
+      <footer class="cover-foot">
+        <a class="btn ghost sm" id="vUploadLink" href="./">上传 / 修改本组</a>
+        <nav class="group-nav" aria-label="切换小组">
+          <span class="gn-label">其他小组</span>
+          <span id="groupNav" style="display:contents"></span>
+        </nav>
+      </footer>
+    </div>
+  </article>
+</section>
+
+<!-- 成功弹窗 -->
+<div class="modal" id="successModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="okTitle">
+    <div class="ok-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    </div>
+    <h2 id="okTitle">已上线</h2>
+    <p id="okDesc"></p>
+    <div class="modal-actions">
+      <a class="btn primary" id="okView" href="#">查看展示页</a>
+      <button class="btn ghost" id="okAgain" type="button">继续修改 / 再传一组</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const BASE_GROUPS = {1:'林霄树卫',2:'山阴豫才',3:'自愿放弃',4:'弋云梦梵',5:'破冰掀浪',6:'水墨云图',7:'暂未收录',8:'喜新玫瑰'};
+  const PROD_BACKEND = 'https://a388bba54b7adaccc.app.workbuddy.host';
+  const PROD_SHARE = 'K6D2YAGTFV';
+  const qs = new URLSearchParams(location.search);
+  const esc = (s) => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmtTime = (s) => { if(!isFinite(s)||s<0) s=0; const m=Math.floor(s/60), x=Math.floor(s%60); return m+':'+(x<10?'0':'')+x; };
+  const fmtSize = (b) => b>=1048576 ? (b/1048576).toFixed(1)+' MB' : Math.max(1,Math.round(b/1024))+' KB';
+
+  function api(path){
+    if(/(^|\.)github\.io$/i.test(location.hostname)) return PROD_BACKEND + path + '?sharecode=' + PROD_SHARE;
+    const u = new URL(path, location.origin);
+    const sc = qs.get('sharecode');
+    if(sc) u.searchParams.set('sharecode', sc);
+    return u.pathname + u.search;
+  }
+  async function fetchIndex(){
+    try{
+      const r = await fetch('data/groups/index.json?ts=' + Date.now(), {cache:'no-store'});
+      if(r.ok){ const d = await r.json(); if(d && d.groups) return d; }
+    }catch(e){}
+    try{
+      const r = await fetch(api('/api/index'), {cache:'no-store'});
+      if(r.ok){ const d = await r.json(); if(d && d.groups) return d; }
+    }catch(e){}
+    return {groups:{}};
+  }
+  async function fetchGroup(n){
+    try{
+      const r = await fetch('data/groups/' + n + '.json?ts=' + Date.now(), {cache:'no-store'});
+      if(r.ok) return await r.json();
+    }catch(e){}
+    try{
+      const r = await fetch(api('/api/group/' + n), {cache:'no-store'});
+      if(r.ok) return await r.json();
+    }catch(e){}
+    return null;
+  }
+
+  /* ==================== 路由 ==================== */
+  const gParam = parseInt(qs.get('group') || qs.get('g') || '', 10);
+  const viewGroup = (gParam >= 1 && gParam <= 8) ? gParam : 0;
+  const uploadParam = parseInt(qs.get('upload') || '', 10);
+  const uploadPrefill = (uploadParam >= 1 && uploadParam <= 8) ? uploadParam : 0;
+  const isUploadMode = qs.has('upload') || !viewGroup;
+
+  /* ==================== 上传页 ==================== */
+  let currentDishes = [];
+  let audioFile = null;
+  let loadSeq = 0;
+
+  function setMsg(text, type){
+    const el = $('#formMsg');
+    el.textContent = text || '';
+    el.className = 'form-msg' + (type ? ' ' + type : '');
+  }
+  function renderDishes(){
+    $('#dishList').innerHTML = currentDishes.map((d, i) =>
+      '<li class="dish-chip"><span>' + esc(d) + '</span><button type="button" data-i="' + i + '" aria-label="删除 ' + esc(d) + '">×</button></li>'
+    ).join('');
+    $('#dishHint').textContent = currentDishes.length ? ('已添加 ' + currentDishes.length + ' 道菜') : '还没有添加菜品';
+  }
+  function setDishes(arr){
+    currentDishes = Array.isArray(arr) ? arr.slice(0, 12) : [];
+    renderDishes();
+  }
+  function addDish(){
+    const input = $('#dishInput');
+    const v = input.value.replace(/\s+/g, ' ').trim();
+    if(!v) return;
+    if(v.length > 16){ setMsg('菜名太长了，控制在 16 个字以内'); return; }
+    if(currentDishes.includes(v)){ setMsg('这道菜已经加过啦', 'info'); input.value = ''; return; }
+    if(currentDishes.length >= 12){ setMsg('最多添加 12 道菜'); return; }
+    currentDishes.push(v);
+    renderDishes();
+    setMsg('');
+    input.value = '';
+    input.focus();
+  }
+  function resetAudio(clearMsg){
+    audioFile = null;
+    const input = $('#audioInput');
+    if(input) input.value = '';
+    const ap = $('#apAudio');
+    if(ap){ ap.pause(); if(ap.src){ URL.revokeObjectURL(ap.src); ap.removeAttribute('src'); } }
+    $('#audioPreview').hidden = true;
+    $('#dropzone').classList.remove('has-file');
+    $('#dzMain').textContent = '点击选择 MP3 文件';
+    $('#dzSub').textContent = '或把文件拖到这里 · 单个不超过 30MB';
+    if(clearMsg) setMsg('');
+  }
+  function pickAudio(file){
+    if(!file) return;
+    if(!/\.mp3$/i.test(file.name)){ setMsg('只支持 MP3 格式，请先用格式工厂转成 MP3 再上传'); return; }
+    if(file.size > 30 * 1024 * 1024){ setMsg('文件超过 30MB，请剪短一点再传'); return; }
+    if(file.size <= 0){ setMsg('这个文件是空的，请重新选择'); return; }
+    audioFile = file;
+    setMsg('');
+    $('#dzMain').textContent = file.name;
+    $('#dzSub').textContent = fmtSize(file.size) + ' · 点击可重新选择';
+    $('#dropzone').classList.add('has-file');
+    $('#apName').textContent = file.name;
+    $('#apSize').textContent = fmtSize(file.size);
+    const prev = $('#audioPreview');
+    prev.hidden = false;
+    const ap = $('#apAudio');
+    if(ap.src) URL.revokeObjectURL(ap.src);
+    ap.src = URL.createObjectURL(file);
+  }
+  function renderExisting(groups){
+    const box = $('#existingLinks');
+    const items = [1,2,3,4,5,6,7,8].filter(n => groups[String(n)] && groups[String(n)].hasContent);
+    if(!items.length){ box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<b>已上线的小组</b>' + items.map(n => {
+      const g = groups[String(n)];
+      return '<a href="?group=' + n + '">第 ' + n + ' 组 · ' + esc(g.name) + ' ↗</a>';
+    }).join('');
+  }
+  async function loadGroupIntoForm(n){
+    const seq = ++loadSeq;
+    const sel = $('#groupSel');
+    const opt = sel.querySelector('option[value="' + n + '"]');
+    let baseName = BASE_GROUPS[n];
+    if(opt){
+      baseName = opt.dataset.name || baseName;
+    }
+    $('#groupName').value = baseName;
+    $('#groupStatus').textContent = '';
+    setDishes([]);
+    resetAudio(false);
+    const d = await fetchGroup(n);
+    if(seq !== loadSeq) return;
+    if(d){
+      $('#groupName').value = d.name || baseName;
+      setDishes(d.dishes || []);
+      if(d.updatedAt) $('#groupStatus').textContent = '这一组已经上传过，重新提交会更新原来的内容';
+      else if((d.dishes || []).length) $('#groupStatus').textContent = '已预填现有菜单，补传 MP3 音频后即可上线';
+    }
+  }
+  async function initUpload(){
+    $('#uploadView').hidden = false;
+    $('#viewView').hidden = true;
+    document.title = '上传小组作品 | 营养午餐成果展';
+    const idx = await fetchIndex();
+    const groups = idx.groups || {};
+    const sel = $('#groupSel');
+    sel.innerHTML = [1,2,3,4,5,6,7,8].map(n => {
+      const g = groups[String(n)] || {};
+      const nm = g.name || BASE_GROUPS[n];
+      return '<option value="' + n + '" data-name="' + esc(nm) + '">第 ' + n + ' 组 · ' + esc(nm) + (g.hasContent ? '（已上传）' : '') + '</option>';
+    }).join('');
+    if(uploadPrefill) sel.value = String(uploadPrefill);
+    else {
+      try{
+        const saved = localStorage.getItem('lunch_upload_group');
+        if(saved && groups[saved]) sel.value = saved;
+      }catch(e){}
+    }
+    await loadGroupIntoForm(Number(sel.value));
+    renderExisting(groups);
+
+    sel.addEventListener('change', () => {
+      try{ localStorage.setItem('lunch_upload_group', sel.value); }catch(e){}
+      loadGroupIntoForm(Number(sel.value));
+    });
+    $('#dishAdd').addEventListener('click', addDish);
+    $('#dishInput').addEventListener('keydown', (e) => {
+      if(e.key === 'Enter'){ e.preventDefault(); addDish(); }
+    });
+    $('#dishList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-i]');
+      if(!btn) return;
+      currentDishes.splice(Number(btn.dataset.i), 1);
+      renderDishes();
+    });
+    $('#audioInput').addEventListener('change', (e) => pickAudio(e.target.files && e.target.files[0]));
+
+    const dz = $('#dropzone');
+    ['dragenter','dragover'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('drag'); }));
+    ['dragleave','dragend'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('drag'); }));
+    dz.addEventListener('drop', (e) => {
+      e.preventDefault(); dz.classList.remove('drag');
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if(files && files.length > 1){ setMsg('只能上传 1 个音频文件，请只选一个 MP3'); return; }
+      pickAudio(files && files[0]);
+    });
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', (e) => e.preventDefault());
+
+    $('#uploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setMsg('');
+      const n = Number(sel.value);
+      const name = $('#groupName').value.replace(/\s+/g, ' ').trim();
+      if(!name){ setMsg('请填写小组名'); $('#groupName').focus(); return; }
+      if(!currentDishes.length){ setMsg('请至少添加 1 道菜品'); $('#dishInput').focus(); return; }
+      if(!audioFile){ setMsg('请选择要上传的 MP3 音频'); return; }
+      const code = $('#codeInput').value.trim();
+      if(!code){ setMsg('请填写小组口令（找老师或第 4 组要）'); $('#codeInput').focus(); return; }
+
+      const fd = new FormData();
+      fd.append('group', String(n));
+      fd.append('name', name);
+      fd.append('dishes', JSON.stringify(currentDishes));
+      fd.append('code', code);
+      fd.append('audio', audioFile, audioFile.name);
+
+      const btn = $('#submitBtn'), lab = $('#submitLabel');
+      btn.disabled = true; lab.textContent = '正在上传…'; setMsg('正在上传并转码，请稍等几秒…', 'info');
+      try{
+        const r = await fetch(api('/api/upload'), {method:'POST', body: fd});
+        let data = null;
+        try{ data = await r.json(); }catch(err){}
+        if(!r.ok || !data || !data.ok) throw new Error((data && data.error) || '上传失败，请稍后再试');
+        showSuccess(data);
+        const fresh = await fetchIndex();
+        renderExisting(fresh.groups || {});
+      }catch(err){
+        const m = err && err.message ? err.message : '';
+        setMsg((m && !/failed to fetch|networkerror|load failed/i.test(m)) ? m : '上传失败：网络或服务暂时不可用，请稍后重试');
+      }finally{
+        btn.disabled = false; lab.textContent = '提交作品';
+      }
+    });
+
+    $('#okAgain').addEventListener('click', () => {
+      $('#successModal').hidden = true;
+      resetAudio(true);
+    });
+  }
+
+  function showSuccess(data){
+    const n = data.group, name = data.name;
+    $('#okTitle').textContent = '第 ' + n + ' 组 · ' + name + ' 已上线';
+    $('#okDesc').innerHTML = '菜单和介绍录音都传好了，共 ' + (data.dishes ? data.dishes.length : 0) + ' 道菜' +
+      (data.duration ? ' · 录音 ' + fmtTime(data.duration) : '') + '。<br>点下面的按钮就能看到你们组的展示页。';
+    $('#okView').href = '?group=' + n;
+    $('#successModal').hidden = false;
+  }
+
+  /* ==================== 展示页 ==================== */
+  async function initView(n){
+    $('#viewView').hidden = false;
+    $('#uploadView').hidden = true;
+    $('#vGroupNo').textContent = '第 ' + n + ' 组';
+    $('#vGroupName').textContent = BASE_GROUPS[n];
+    $('#emptyUpload').href = '?upload=' + n;
+    $('#vUploadLink').href = '?upload=' + n;
+    document.title = '第 ' + n + ' 组 | 营养午餐成果展';
+
+    const idx = await fetchIndex();
+    renderNav(n, idx.groups || {});
+    const data = await fetchGroup(n);
+    if(!data){
+      $('#emptyView').hidden = false;
+      $('#coverCard').hidden = true;
+      $('#emptyTitle').textContent = '第 ' + n + ' 组还没有上传作品';
+      renderNav(n, idx.groups || {});
+      return;
+    }
+    $('#emptyView').hidden = true;
+    $('#coverCard').hidden = false;
+    const name = data.name || BASE_GROUPS[n];
+    $('#vGroupName').textContent = name;
+    document.title = '第 ' + n + ' 组 · ' + name + ' | 营养午餐成果展';
+    const dishes = Array.isArray(data.dishes) ? data.dishes : [];
+    $('#menuList').innerHTML = dishes.map((d, i) =>
+      '<li><span class="m-no">' + String(i + 1).padStart(2, '0') + '</span><span class="m-name">' + esc(d) + '</span></li>'
+    ).join('');
+    if(idx.groups && idx.groups[String(n)] && data.name) idx.groups[String(n)].name = data.name;
+    renderNav(n, idx.groups || {});
+
+    const audio = $('#vAudio');
+    const playBtn = $('#vPlay');
+    if(data.audio){
+      $('#coverAudio').hidden = false;
+      $('#coverTip').hidden = true;
+      $('#vAudioTitle').textContent = '小组介绍录音' + (data.audioName ? ' · ' + data.audioName : '');
+      audio.src = data.audio + '?v=' + encodeURIComponent(data.updatedAt || String(Date.now()));
+      const fill = $('#vFill'), time = $('#vTime');
+      const paint = () => {
+        const d = (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : (Number(data.duration) || 0);
+        const c = audio.currentTime || 0;
+        fill.style.width = (d ? Math.min(100, c / d * 100) : 0) + '%';
+        time.textContent = fmtTime(c) + ' / ' + fmtTime(d);
+      };
+      paint();
+      audio.addEventListener('loadedmetadata', paint);
+      audio.addEventListener('timeupdate', paint);
+      audio.addEventListener('ended', () => { playBtn.classList.remove('playing'); paint(); });
+      audio.addEventListener('pause', () => playBtn.classList.remove('playing'));
+      audio.addEventListener('play', () => playBtn.classList.add('playing'));
+      playBtn.addEventListener('click', () => {
+        if(audio.paused){ audio.play().catch(() => {}); }
+        else audio.pause();
+      });
+      $('#vBar').addEventListener('click', (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+        if(isFinite(audio.duration) && audio.duration > 0) audio.currentTime = ratio * audio.duration;
+        paint();
+      });
+    } else {
+      $('#coverAudio').hidden = true;
+      $('#coverTip').hidden = false;
+      $('#coverTip').innerHTML = '本组的介绍录音还没上传，<a href="?upload=' + n + '">去补传音频</a>';
+    }
+  }
+  function renderNav(active, groups){
+    $('#groupNav').innerHTML = [1,2,3,4,5,6,7,8].map(n => {
+      const g = groups[String(n)] || {};
+      const nm = g.name || BASE_GROUPS[n];
+      const on = !!g.hasContent;
+      return '<a class="gn-dot' + (n === active ? ' active' : '') + (on ? '' : ' off') + '" href="?group=' + n +
+        '" title="第 ' + n + ' 组 · ' + esc(nm) + (on ? '' : '（还没上传）') + '">' + n + '</a>';
+    }).join('');
+  }
+
+  /* ==================== 启动 ==================== */
+  if(isUploadMode) initUpload();
+  else initView(viewGroup);
+})();
+</script>
+</body>
+</html>

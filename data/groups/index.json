@@ -1,0 +1,41 @@
+{
+  "groups": {
+    "1": {
+      "name": "林霄树卫",
+      "hasContent": false
+    },
+    "2": {
+      "name": "山阴豫才",
+      "hasContent": false
+    },
+    "3": {
+      "name": "自愿放弃",
+      "hasContent": false,
+      "note": true
+    },
+    "4": {
+      "name": "弋云梦梵",
+      "hasContent": true,
+      "hasAudio": false,
+      "count": 6,
+      "updatedAt": null
+    },
+    "5": {
+      "name": "破冰掀浪",
+      "hasContent": false
+    },
+    "6": {
+      "name": "水墨云图",
+      "hasContent": false
+    },
+    "7": {
+      "name": "暂未收录",
+      "hasContent": false,
+      "note": true
+    },
+    "8": {
+      "name": "喜新玫瑰",
+      "hasContent": false
+    }
+  }
+}
