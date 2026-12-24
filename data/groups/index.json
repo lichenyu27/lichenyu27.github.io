@@ -35,8 +35,11 @@
       "hasContent": false
     },
     "8": {
-      "name": "喜新玫瑰",
-      "hasContent": false
+      "name": "蚀金玫瑰",
+      "hasContent": true,
+      "hasAudio": true,
+      "count": 1,
+      "updatedAt": "2026-12-24T21:12:33+08:00"
     }
   }
 }
