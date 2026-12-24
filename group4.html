@@ -1033,11 +1033,11 @@ body.other-group .controls{opacity:.55;pointer-events:none}
   const GROUPS = [
     { n:1, name:'林霄树卫', sub:'内容筹备中' },
     { n:2, name:'山阴豫才', sub:'内容筹备中' },
-    { n:3, name:'自愿放弃', sub:'该组已自愿放弃展示', note:true },
+    { n:3, name:'组名待填写', sub:'组名由本组自己填写' },
     { n:4, name:'弋云梦梵', sub:'正在展示 · 5 位成员', me:true },
     { n:5, name:'破冰掀浪', sub:'内容筹备中' },
     { n:6, name:'水墨云图', sub:'内容筹备中' },
-    { n:7, name:'暂未收录', sub:'该组内容暂未收录', note:true },
+    { n:7, name:'组名待填写', sub:'组名由本组自己填写' },
     { n:8, name:'喜新玫瑰', sub:'内容筹备中' }
   ];
 
@@ -1441,6 +1441,8 @@ body.other-group .controls{opacity:.55;pointer-events:none}
         g.sub = '已上线 · ' + (d.count || 0) + ' 道菜' + (d.hasAudio ? ' · 有录音' : '');
       } else if (g.note) {
         g.sub = g.n === 3 ? '该组已自愿放弃展示' : '该组内容暂未收录';
+      } else if (d.name === '组名待填写') {
+        g.sub = '组名由本组自己填写';
       } else {
         g.sub = '内容筹备中';
       }

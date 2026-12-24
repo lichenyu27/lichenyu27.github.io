@@ -476,9 +476,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 (function(){
   'use strict';
   const $ = (s) => document.querySelector(s);
-  const BASE_GROUPS = {1:'林霄树卫',2:'山阴豫才',3:'自愿放弃',4:'弋云梦梵',5:'破冰掀浪',6:'水墨云图',7:'暂未收录',8:'喜新玫瑰'};
-  // 不参与上传的小组（前端提示 + 禁用选项，后端 /api/upload 同步拦截）
-  const LOCKED_UPLOAD = {3:'第 3 组已自愿放弃展示，不参与作品上传'};
+  const BASE_GROUPS = {1:'林霄树卫',2:'山阴豫才',3:'组名待填写',4:'弋云梦梵',5:'破冰掀浪',6:'水墨云图',7:'组名待填写',8:'喜新玫瑰'};
+  // 第 3、7 组没有预设组名：上传时由本组自己填写（前端不预填，后端同步拦截占位名）
+  const CUSTOM_NAME_GROUPS = {3:true, 7:true};
+  const PLACEHOLDER_NAMES = {'组名待填写':1, '自愿放弃':1, '暂未收录':1};
+  const cleanName = (v) => { v = String(v==null?'':v).trim(); return PLACEHOLDER_NAMES[v] ? '' : v; };
   const PROD_BACKEND = 'https://a388bba54b7adaccc.app.workbuddy.host';
   const PROD_SHARE = 'K6D2YAGTFV';
   const qs = new URLSearchParams(location.search);
@@ -623,30 +625,27 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   }
   function optionLabel(n, groups){
     const g = (groups && groups[String(n)]) || {};
-    const nm = g.name || BASE_GROUPS[n];
-    const tail = LOCKED_UPLOAD[n] ? '（不参与上传）' : (g.hasContent ? '（已上传）' : '');
-    return '第 ' + n + ' 组 · ' + nm + tail;
+    const nm = (CUSTOM_NAME_GROUPS[n] && !g.hasContent) ? '组名待填写' : (cleanName(g.name) || BASE_GROUPS[n]);
+    return '第 ' + n + ' 组 · ' + nm + (g.hasContent ? '（已上传）' : '');
   }
   function refreshOptionLabels(groups){
     document.querySelectorAll('#groupSel option').forEach(o => {
       const n = o.value, g = groups[n] || {};
-      o.dataset.name = g.name || BASE_GROUPS[n];
+      o.dataset.name = cleanName(g.name) || BASE_GROUPS[n];
       o.textContent = optionLabel(n, groups);
     });
   }
   async function loadGroupIntoForm(n){
-    if(LOCKED_UPLOAD[n]){
-      setMsg(LOCKED_UPLOAD[n] + '，请选择其他小组');
-      return;
-    }
     const seq = ++loadSeq;
     const sel = $('#groupSel');
     const opt = sel.querySelector('option[value="' + n + '"]');
-    let baseName = BASE_GROUPS[n];
-    if(opt){
-      baseName = opt.dataset.name || baseName;
+    const custom = !!CUSTOM_NAME_GROUPS[n];
+    let baseName = custom ? '' : BASE_GROUPS[n];
+    if(opt && !custom){
+      baseName = cleanName(opt.dataset.name) || baseName;
     }
     $('#groupName').value = baseName;
+    $('#groupName').placeholder = custom ? '请填写你们组的组名' : '例如：弋云梦梵';
     $('#groupStatus').textContent = '';
     selectedGroupData = null;
     setDishes([]);
@@ -655,7 +654,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if(seq !== loadSeq) return;
     selectedGroupData = d || null;
     if(d){
-      $('#groupName').value = d.name || baseName;
+      const loaded = cleanName(d.name);
+      $('#groupName').value = custom ? loaded : (loaded || baseName);
       setDishes(d.dishes || []);
       if(d.updatedAt){
         $('#groupStatus').textContent = '这一组已经上传过，重新提交会修改原来的内容' + (d.audio ? '；不选新音频则保留原录音' : '；音频可选');
@@ -663,7 +663,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         $('#groupStatus').textContent = '已预填现有菜单' + (d.audio ? '，修改后重新提交即可更新' : '，可补传 MP3 音频（可选），提交即可上线');
       }
     } else {
-      $('#groupStatus').textContent = '这一组还没有上传作品，填好菜单后提交即可（音频可选）';
+      if(custom) $('#groupName').value = '';
+      $('#groupStatus').textContent = custom
+        ? '这一组还没有上传作品；这一组没有预设组名，请先自己填写组名，再填菜单提交（音频可选）'
+        : '这一组还没有上传作品，填好菜单后提交即可（音频可选）';
     }
     updateAudioHint();
     $('#dangerRow').hidden = !d;
@@ -676,17 +679,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     const groups = idx.groups || {};
     const sel = $('#groupSel');
     sel.innerHTML = [1,2,3,4,5,6,7,8].map(n => {
-      const lock = !!LOCKED_UPLOAD[n];
-      return '<option value="' + n + '" data-name="' + esc((groups[String(n)] || {}).name || BASE_GROUPS[n]) + '"' +
-        (lock ? ' disabled' : '') + '>' + esc(optionLabel(n, groups)) + '</option>';
+      return '<option value="' + n + '" data-name="' + esc(cleanName((groups[String(n)] || {}).name) || BASE_GROUPS[n]) + '">' +
+        esc(optionLabel(n, groups)) + '</option>';
     }).join('');
-    if(uploadPrefill && !LOCKED_UPLOAD[uploadPrefill]) sel.value = String(uploadPrefill);
+    if(uploadPrefill) sel.value = String(uploadPrefill);
     else {
       let saved = null;
       try{ saved = localStorage.getItem('lunch_upload_group'); }catch(e){}
-      if(saved && groups[saved] && !LOCKED_UPLOAD[saved]) sel.value = saved;
+      if(saved && groups[saved]) sel.value = saved;
       else sel.value = '1';
-      if(LOCKED_UPLOAD[uploadPrefill]) setMsg(LOCKED_UPLOAD[uploadPrefill] + '，已为你切换到第 1 组');
     }
     await loadGroupIntoForm(Number(sel.value));
     renderExisting(groups);
@@ -723,9 +724,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       e.preventDefault();
       setMsg('');
       const n = Number(sel.value);
-      if(LOCKED_UPLOAD[n]){ setMsg(LOCKED_UPLOAD[n]); return; }
       const name = $('#groupName').value.replace(/\s+/g, ' ').trim();
-      if(!name){ setMsg('请填写小组名'); $('#groupName').focus(); return; }
+      if(!name){ setMsg(CUSTOM_NAME_GROUPS[n] ? '请填写你们组的组名（这一组没有预设名称）' : '请填写小组名'); $('#groupName').focus(); return; }
+      if(CUSTOM_NAME_GROUPS[n] && PLACEHOLDER_NAMES[name]){ setMsg('请填写你们组自己的组名，不要用「' + name + '」'); $('#groupName').focus(); return; }
       if(!currentDishes.length){ setMsg('请至少添加 1 道菜品'); $('#dishInput').focus(); return; }
       const code = $('#codeInput').value.trim();
       if(!code){ setMsg('请填写小组口令（找老师或第 4 组要）'); $('#codeInput').focus(); return; }
@@ -864,16 +865,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 
     const idx = await fetchIndex();
     renderNav(n, idx.groups || {});
-    const locked = !!LOCKED_UPLOAD[n];
-    $('#emptyUpload').hidden = locked;
-    $('#vUploadLink').hidden = locked;
-    if(locked){
-      $('#emptyTitle').textContent = '第 ' + n + ' 组已自愿放弃展示';
-      $('#emptyDesc').innerHTML = '这一组自愿放弃参加本次展示，不参与作品上传，<br>可以去看看其他小组。';
-    } else {
-      $('#emptyTitle').textContent = '第 ' + n + ' 组还没有上传作品';
-      $('#emptyDesc').innerHTML = '菜单还没传上来，<br>可以先看看别的组，或者直接帮这一组上传。';
-    }
+    $('#emptyTitle').textContent = '第 ' + n + ' 组还没有上传作品';
+    $('#emptyDesc').innerHTML = '菜单还没传上来，<br>可以先看看别的组，或者直接帮这一组上传。';
     const data = await fetchGroup(n);
     if(!data){
       $('#emptyView').hidden = false;
@@ -883,7 +876,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     }
     $('#emptyView').hidden = true;
     $('#coverCard').hidden = false;
-    const name = data.name || BASE_GROUPS[n];
+    const name = cleanName(data.name) || BASE_GROUPS[n];
     $('#vGroupName').textContent = name;
     document.title = '第 ' + n + ' 组 · ' + name + ' | 营养午餐成果展';
     const dishes = Array.isArray(data.dishes) ? data.dishes : [];
@@ -932,8 +925,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   function renderNav(active, groups){
     $('#groupNav').innerHTML = [1,2,3,4,5,6,7,8].map(n => {
       const g = groups[String(n)] || {};
-      const nm = g.name || BASE_GROUPS[n];
       const on = !!g.hasContent;
+      const nm = (CUSTOM_NAME_GROUPS[n] && !on) ? '组名待填写' : (cleanName(g.name) || BASE_GROUPS[n]);
       return '<a class="gn-dot' + (n === active ? ' active' : '') + (on ? '' : ' off') + '" href="?group=' + n +
         '" title="第 ' + n + ' 组 · ' + esc(nm) + (on ? '' : '（还没上传）') + '">' + n + '</a>';
     }).join('');

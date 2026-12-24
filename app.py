@@ -29,16 +29,17 @@ NAME_MAX_LEN = 20
 BASE_GROUPS = {
     1: "林霄树卫",
     2: "山阴豫才",
-    3: "自愿放弃",
+    3: "组名待填写",
     4: "弋云梦梵",
     5: "破冰掀浪",
     6: "水墨云图",
-    7: "暂未收录",
+    7: "组名待填写",
     8: "喜新玫瑰",
 }
 
-# 不参与上传的小组：第 3 组已自愿放弃展示（前端同步禁用选项）
-LOCKED_UPLOAD_GROUPS = {3}
+# 第 3、7 组没有预设组名：上传时由本组自己填写，不接受占位名
+CUSTOM_NAME_GROUPS = {3, 7}
+PLACEHOLDER_NAMES = {"组名待填写", "自愿放弃", "暂未收录"}
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = MAX_FILE_BYTES + 2 * 1024 * 1024
@@ -197,8 +198,6 @@ def api_upload():
         return fail("请选择小组")
     if n < 1 or n > 8:
         return fail("请选择 1~8 组")
-    if n in LOCKED_UPLOAD_GROUPS:
-        return fail(f"第 {n} 组已自愿放弃展示，不参与作品上传", 403)
 
     code_err = verify_code(n, request.form.get("code"))
     if code_err:
@@ -206,7 +205,9 @@ def api_upload():
 
     name = re.sub(r"[\x00-\x1f\x7f]", "", (request.form.get("name") or "").strip())[:NAME_MAX_LEN]
     if not name:
-        return fail("请填写小组名")
+        return fail("请填写你们组的组名" if n in CUSTOM_NAME_GROUPS else "请填写小组名")
+    if n in CUSTOM_NAME_GROUPS and name in PLACEHOLDER_NAMES:
+        return fail("请填写你们组自己的组名")
 
     try:
         dishes_raw = json.loads(request.form.get("dishes") or "[]")
@@ -416,7 +417,9 @@ def api_delete():
         for pth in (abs_data, abs_audio):
             if os.path.isfile(pth):
                 os.remove(pth)
-        idx["groups"][str(n)] = {"name": gname, "hasContent": False}
+        # 3、7 组没有预设组名：删除后回到「组名待填写」，下次上传重新填写
+        reset_name = BASE_GROUPS[n] if n in CUSTOM_NAME_GROUPS else gname
+        idx["groups"][str(n)] = {"name": reset_name, "hasContent": False}
         write_json(abs_index, idx)
 
         add = git(["add", "-A", "--", "data/groups", "audio/groups"])
