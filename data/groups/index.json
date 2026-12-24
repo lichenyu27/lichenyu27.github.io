@@ -9,8 +9,11 @@
       "hasContent": false
     },
     "3": {
-      "name": "组名待填写",
-      "hasContent": false
+      "name": "测试小组",
+      "hasContent": true,
+      "hasAudio": false,
+      "count": 1,
+      "updatedAt": "2026-12-24T19:01:48+08:00"
     },
     "4": {
       "name": "弋云梦梵",

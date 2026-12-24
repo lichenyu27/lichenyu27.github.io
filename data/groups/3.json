@@ -1,0 +1,11 @@
+{
+  "group": 3,
+  "name": "测试小组",
+  "dishes": [
+    "测试菜一"
+  ],
+  "audio": null,
+  "audioName": null,
+  "duration": 0,
+  "updatedAt": "2026-12-24T19:01:48+08:00"
+}
