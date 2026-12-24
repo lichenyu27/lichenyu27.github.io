@@ -9,8 +9,11 @@
       "hasContent": false
     },
     "3": {
-      "name": "组名待填写",
-      "hasContent": false
+      "name": "降维打击",
+      "hasContent": true,
+      "hasAudio": true,
+      "count": 5,
+      "updatedAt": "2026-12-24T20:33:28+08:00"
     },
     "4": {
       "name": "弋云梦梵",
