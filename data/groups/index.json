@@ -27,7 +27,10 @@
     },
     "5": {
       "name": "破冰掀浪",
-      "hasContent": false
+      "hasContent": true,
+      "hasAudio": true,
+      "count": 5,
+      "updatedAt": "2026-12-25T15:37:46+08:00"
     },
     "6": {
       "name": "水墨云图",
