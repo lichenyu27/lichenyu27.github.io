@@ -1,0 +1,15 @@
+{
+  "group": 6,
+  "name": "水墨云图",
+  "dishes": [
+    "葱油巴沙鱼",
+    "虾仁青椒",
+    "包菜粉丝",
+    "冬瓜咸肉汤",
+    "米饭"
+  ],
+  "audio": "audio/groups/6.mp3",
+  "audioName": "2.mp3",
+  "duration": 113.3,
+  "updatedAt": "2026-12-25T15:34:30+08:00"
+}

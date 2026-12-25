@@ -31,7 +31,10 @@
     },
     "6": {
       "name": "水墨云图",
-      "hasContent": false
+      "hasContent": true,
+      "hasAudio": true,
+      "count": 5,
+      "updatedAt": "2026-12-25T15:34:30+08:00"
     },
     "7": {
       "name": "和衷共济",
