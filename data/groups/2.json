@@ -1,0 +1,15 @@
+{
+  "group": 2,
+  "name": "山阴豫才",
+  "dishes": [
+    "花椒翅根",
+    "榨菜芯烧肉",
+    "清炒大白菜",
+    "蕃茄蒲子汤",
+    "米饭"
+  ],
+  "audio": "audio/groups/2.mp3",
+  "audioName": "5.mp3",
+  "duration": 64.1,
+  "updatedAt": "2026-12-25T16:12:10+08:00"
+}
