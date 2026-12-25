@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>临时关站通知</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: "Noto Serif CJK SC", "Noto Serif SC", "Songti SC", "SimSun", "PingFang SC", "Microsoft YaHei", serif;
+    background: #f4eee2;
+    color: #241f19;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 24px 16px;
+    background-image: radial-gradient(circle at 15% 10%, rgba(179,38,30,.06), transparent 45%), radial-gradient(circle at 85% 90%, rgba(160,120,40,.08), transparent 45%);
+  }
+  .card {
+    width: 100%; max-width: 640px;
+    background: #fffdf8;
+    border: 1px solid #e4d9c4;
+    border-radius: 6px;
+    padding: 52px 48px 44px;
+    box-shadow: 0 18px 50px rgba(70,45,10,.12);
+    position: relative;
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 10px; border: 1px solid #efe5cf; border-radius: 3px; pointer-events: none;
+  }
+  h1 {
+    font-size: clamp(26px, 4.2vw, 36px); font-weight: 800; letter-spacing: 6px;
+    text-align: center; margin-bottom: 10px;
+  }
+  .rule { width: 72px; height: 3px; background: #b3261e; border-radius: 2px; margin: 0 auto 30px; }
+  p { font-size: 17px; line-height: 1.95; color: #2b241c; font-weight: 500; }
+  .url { font-family: "Noto Sans CJK SC", "Arial", sans-serif; font-weight: 700; color: #8f1d16; word-break: break-all; }
+  ol { list-style: none; margin: 10px 0 6px; }
+  li { font-size: 17px; line-height: 1.95; font-weight: 500; padding-left: 26px; text-indent: -26px; }
+  li b { display: inline-block; width: 20px; text-indent: 0; font-weight: 700; }
+  .later { margin-top: 26px; padding-top: 22px; border-top: 1px dashed #cdbfa6; font-size: 16px; line-height: 1.95; color: #4a4033; }
+  .foot { margin-top: 26px; text-align: center; font-size: 12.5px; letter-spacing: 2px; color: #9a8d7a; }
+  @media (max-width: 560px) { .card { padding: 36px 24px 30px; } p, li { font-size: 15.5px; } .later { font-size: 14.5px; } }
+</style>
+</head>
+<body>
+<main class="card" role="main">
+  <h1>临时关站通知</h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p>很抱歉，网站 <span class="url">lichenyu27.github.io</span> 于 2026 年 12 月 25 日 20:00 关闭，原因如下：</p>
+  <ol>
+    <li><b>1.</b>网页升级</li>
+    <li><b>2.</b>为对录音者的声音进行保护</li>
+  </ol>
+  <p class="later">预计于 2026 年 12 月 30 日 20:00 重新启动，并于 12 月 31 日 20:00 正式停运，预计更换为元旦倒计时网站。</p>
+  <p class="foot">营养午餐成果展</p>
+</main>
+</body>
+</html>
