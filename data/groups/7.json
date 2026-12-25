@@ -1,0 +1,15 @@
+{
+  "group": 7,
+  "name": "和衷共济",
+  "dishes": [
+    "酱汁牛排",
+    "回锅肉",
+    "娃娃菜小抄",
+    "蕃茄榨菜汤",
+    "米饭"
+  ],
+  "audio": "audio/groups/7.mp3",
+  "audioName": "1.mp3",
+  "duration": 96.8,
+  "updatedAt": "2026-12-25T15:21:30+08:00"
+}

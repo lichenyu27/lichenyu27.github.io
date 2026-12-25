@@ -34,8 +34,11 @@
       "hasContent": false
     },
     "7": {
-      "name": "组名待填写",
-      "hasContent": false
+      "name": "和衷共济",
+      "hasContent": true,
+      "hasAudio": true,
+      "count": 5,
+      "updatedAt": "2026-12-25T15:21:30+08:00"
     },
     "8": {
       "name": "蚀金玫瑰",
