@@ -1307,7 +1307,7 @@ body.other-group .controls{opacity:.55;pointer-events:none}
     if (src) {
       if (audioSrc !== src) {
         audioSrc = src;
-        audioEl.src = src;
+        audioEl.src = src + '?v=' + Date.now();
         audioEl.load();
       }
       try { audioEl.currentTime = 0; } catch (err) {}

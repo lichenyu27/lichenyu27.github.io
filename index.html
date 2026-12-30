@@ -172,6 +172,19 @@ input[type=text]:focus,select:focus{border-color:var(--carrot);box-shadow:0 0 0 
 .side-links a{font-size:.82rem;font-weight:600;color:var(--tomato-dark);text-decoration:none;padding:8px 12px;border-radius:12px;background:rgba(248,221,208,.45);transition:background .2s,transform .2s}
 .side-links a:hover{background:var(--tomato-soft);transform:translateX(2px)}
 
+/* ---------- 第 4 组录音补传 ---------- */
+.slot-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.audio-slot{border:1.6px dashed rgba(184,67,31,.32);border-radius:18px;background:rgba(251,235,207,.32);padding:16px 18px;transition:border-color .2s,background .2s}
+.audio-slot.drag{border-color:var(--tomato);background:rgba(248,221,208,.45)}
+.audio-slot.has-file{border-style:solid;border-color:rgba(110,140,73,.6);background:rgba(231,239,216,.5)}
+.slot-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.slot-tag{font-size:.72rem;font-weight:700;letter-spacing:.08em;color:var(--tomato-dark);background:var(--tomato-soft);border-radius:999px;padding:4px 10px}
+.slot-head b{font-family:var(--serif);font-size:1.08rem;letter-spacing:.05em}
+.slot-cur{font-size:.78rem;color:var(--ink-2);margin-bottom:10px;line-height:1.6}
+.slot-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.slot-file{font-size:.78rem;color:var(--ink-3);word-break:break-all}
+.slot-file.has{color:#44602C;font-weight:700}
+
 /* ---------- 成功弹窗 ---------- */
 .modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(59,46,34,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fadeIn .25s;overflow-y:auto}
 .modal-card{width:min(430px,100%);background:var(--paper);border-radius:28px;padding:34px 28px 28px;text-align:center;box-shadow:0 30px 80px rgba(48,34,20,.35);animation:popIn .38s var(--ease)}
@@ -311,49 +324,45 @@ input[type=text]:focus,select:focus{border-color:var(--carrot);box-shadow:0 0 0 
   <span class="head-tag">六年级《营养午餐》项目化学习</span>
 </header>
 
-<!-- ================= 上传页 ================= -->
+<!-- ================= 上传页（仅第 4 组两道新菜的分幕录音补传） ================= -->
 <section class="upload-wrap" id="uploadView" hidden>
   <div class="up-hero">
-    <span class="eyebrow">作品上传</span>
-    <h1>上传 / 修改本组作品</h1>
-    <p>选好小组，填上今天的菜单，介绍录音可选；提交后就会生成你们组的展示页。凭口令随时可以修改或删除。</p>
+    <span class="eyebrow">第 4 组 · 专属上传口</span>
+    <h1>两道新菜 · 分幕录音补传</h1>
+    <p>其他小组的作品上传已关闭。这里只开放第 4 组两道新菜的分幕录音上传，只替换对应那一幕的配音，菜单和其他录音都不受影响。</p>
   </div>
 
   <div class="up-grid">
     <form class="card" id="uploadForm" novalidate>
-      <div class="row2">
-        <label class="field">
-          <span class="lab">小组 <i>*</i></span>
-          <select id="groupSel" aria-label="选择小组"></select>
-        </label>
-        <label class="field">
-          <span class="lab">小组名 <i>*</i></span>
-          <input id="groupName" type="text" maxlength="16" placeholder="例如：弋云梦梵" autocomplete="off">
-        </label>
-      </div>
-      <p class="hint" id="groupStatus" style="margin-top:-12px;margin-bottom:18px"></p>
-
       <div class="field">
-        <span class="lab">今日菜品 <i>*</i><em>只填菜名，不用写用料；至少 1 道，最多 12 道</em></span>
-        <div class="dish-input-row">
-          <input id="dishInput" type="text" maxlength="16" placeholder="输入菜名，按回车或点添加，例如：红烧鸡翅" autocomplete="off">
-          <button type="button" class="btn ghost" id="dishAdd">＋ 添加</button>
-        </div>
-        <ul class="dish-list" id="dishList"></ul>
-        <p class="hint" id="dishHint">还没有添加菜品</p>
-      </div>
-
-      <div class="field">
-        <span class="lab">介绍音频 <em>可选：最多 1 个 MP3 文件，不传也可以先上线</em></span>
-        <label class="dropzone" id="dropzone" for="audioInput">
-          <input id="audioInput" type="file" accept=".mp3,audio/mpeg" hidden>
-          <span class="dz-ico">♪</span>
-          <span class="dz-main" id="dzMain">点击选择 MP3 文件（可选）</span>
-          <span class="dz-sub" id="dzSub">或把文件拖到这里 · 单个不超过 30MB · 不传也可以</span>
-        </label>
-        <div class="audio-preview" id="audioPreview" hidden>
-          <div class="ap-row"><span class="ap-name" id="apName"></span><span class="ap-size" id="apSize"></span></div>
-          <audio id="apAudio" controls preload="metadata"></audio>
+        <span class="lab">选择要替换的录音 <em>可只传一段，也可以两段一起传；只收 MP3</em></span>
+        <div class="slot-grid">
+          <div class="audio-slot" data-slot="cauliflower">
+            <div class="slot-head"><span class="slot-tag">第 5 幕</span><b>番茄木耳炒花菜</b></div>
+            <p class="slot-cur" id="cur-cauliflower">当前录音读取中…</p>
+            <div class="slot-actions">
+              <input type="file" id="file-cauliflower" accept=".mp3,audio/mpeg" hidden>
+              <button type="button" class="btn ghost sm slot-pick">选择 MP3 文件</button>
+              <span class="slot-file" id="fileinfo-cauliflower">还没有选择文件</span>
+            </div>
+            <div class="audio-preview" id="preview-cauliflower" hidden>
+              <div class="ap-row"><span class="ap-name" id="apname-cauliflower"></span><span class="ap-size" id="apsize-cauliflower"></span></div>
+              <audio id="apaudio-cauliflower" controls preload="metadata"></audio>
+            </div>
+          </div>
+          <div class="audio-slot" data-slot="ribsoup">
+            <div class="slot-head"><span class="slot-tag">第 6 幕</span><b>山药排骨汤</b></div>
+            <p class="slot-cur" id="cur-ribsoup">当前录音读取中…</p>
+            <div class="slot-actions">
+              <input type="file" id="file-ribsoup" accept=".mp3,audio/mpeg" hidden>
+              <button type="button" class="btn ghost sm slot-pick">选择 MP3 文件</button>
+              <span class="slot-file" id="fileinfo-ribsoup">还没有选择文件</span>
+            </div>
+            <div class="audio-preview" id="preview-ribsoup" hidden>
+              <div class="ap-row"><span class="ap-name" id="apname-ribsoup"></span><span class="ap-size" id="apsize-ribsoup"></span></div>
+              <audio id="apaudio-ribsoup" controls preload="metadata"></audio>
+            </div>
+          </div>
         </div>
         <div class="convert-tip">
           <div>
@@ -365,34 +374,26 @@ input[type=text]:focus,select:focus{border-color:var(--carrot);box-shadow:0 0 0 
       </div>
 
       <div class="field code-field">
-        <label class="lab" for="codeInput">小组口令 <i>*</i><em>找老师或第 4 组领取</em></label>
-        <input id="codeInput" type="text" maxlength="12" placeholder="输入本组口令" autocomplete="off">
+        <label class="lab" for="codeInput">第 4 组口令 <i>*</i><em>找老师或组长领取</em></label>
+        <input id="codeInput" type="text" maxlength="12" placeholder="输入第 4 组口令" autocomplete="off">
       </div>
 
       <div class="form-foot">
-        <button class="btn primary" id="submitBtn" type="submit"><span id="submitLabel">提交作品</span></button>
+        <button class="btn primary" id="submitBtn" type="submit"><span id="submitLabel">上传录音</span></button>
         <p class="form-msg" id="formMsg" role="alert"></p>
-      </div>
-
-      <div class="danger-row" id="dangerRow" hidden>
-        <div>
-          <b>修改 / 删除本组作品</b>
-          <span>修改：改完后直接点上面的「提交作品」；删除：填写上方口令后点右侧按钮，会清空本组菜单和录音。</span>
-        </div>
-        <button class="btn danger" id="deleteBtn" type="button">删除本组作品</button>
       </div>
     </form>
 
     <aside class="card side-card">
-      <h3>三步完成</h3>
+      <h3>怎么补传</h3>
       <ol class="steps">
-        <li data-no="01"><div><b>填菜单</b><span>把今天午餐的菜名逐个加进去，只写菜名就行</span></div></li>
-        <li data-no="02"><div><b>传录音（可选）</b><span>有介绍录音就转成 MP3 选上；暂时没有也可以先提交菜单</span></div></li>
-        <li data-no="03"><div><b>提交上线</b><span>提交成功后几秒就能打开展示页；凭口令可随时修改或删除</span></div></li>
+        <li data-no="01"><div><b>录好两段新菜解说</b><span>「番茄木耳炒花菜」「山药排骨汤」各录一段，其他菜不用管</span></div></li>
+        <li data-no="02"><div><b>转成 MP3 再选上</b><span>m4a、wav 等格式先用格式工厂网页版转成 MP3，选好后可以试听</span></div></li>
+        <li data-no="03"><div><b>填口令提交</b><span>提交后对应那一幕立即换新声，整段介绍录音也会自动重拼</span></div></li>
       </ol>
       <div class="side-note">
         <b>音频小贴士</b>
-        <p>录音可选，最多 1 个 MP3（单个不超过 30MB）。m4a、wav、微信语音等格式请先用格式工厂网页版转换（不用装软件），选好后可以在本页先试听一遍。</p>
+        <p>每段只传 1 个 MP3（单个不超过 30MB）；不传的那一段保持现有配音不变。新录音多长，那一幕动画就播多长，不用改页面。</p>
       </div>
       <div class="side-links" id="existingLinks" hidden></div>
     </aside>
@@ -464,7 +465,7 @@ input[type=text]:focus,select:focus{border-color:var(--carrot);box-shadow:0 0 0 
     </div>
     <div class="modal-actions">
       <a class="btn primary" id="okView" href="#">查看展示页</a>
-      <button class="btn ghost" id="okAgain" type="button">继续修改 / 再传一组</button>
+      <button class="btn ghost" id="okAgain" type="button">继续上传录音</button>
     </div>
   </div>
 </div>
@@ -540,78 +541,65 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   const uploadPrefill = (uploadParam >= 1 && uploadParam <= 8) ? uploadParam : 0;
   const isUploadMode = qs.has('upload') || !viewGroup;
 
-  /* ==================== 上传页 ==================== */
-  let currentDishes = [];
-  let audioFile = null;
-  let selectedGroupData = null;
-  let loadSeq = 0;
+  /* ==================== 上传页（仅第 4 组两道新菜录音补传） ==================== */
+  const SLOT_META = {cauliflower:'番茄木耳炒花菜', ribsoup:'山药排骨汤'};
+  const pickedFiles = {cauliflower:null, ribsoup:null};
 
   function setMsg(text, type){
     const el = $('#formMsg');
     el.textContent = text || '';
     el.className = 'form-msg' + (type ? ' ' + type : '');
   }
-  function renderDishes(){
-    $('#dishList').innerHTML = currentDishes.map((d, i) =>
-      '<li class="dish-chip"><span>' + esc(d) + '</span><button type="button" data-i="' + i + '" aria-label="删除 ' + esc(d) + '">×</button></li>'
-    ).join('');
-    $('#dishHint').textContent = currentDishes.length ? ('已添加 ' + currentDishes.length + ' 道菜') : '还没有添加菜品';
+  function fmtDur(s){ s = Number(s) || 0; return s > 0 ? s.toFixed(1) + ' 秒' : '—'; }
+
+  function renderSlotStatus(slots){
+    Object.keys(SLOT_META).forEach(slot => {
+      const cur = $('#cur-' + slot);
+      if(!cur) return;
+      const s = slots && slots[slot];
+      if(!s){ cur.textContent = '当前录音读取失败，可直接上传新录音替换'; return; }
+      const when = s.uploaded && s.updatedAt ? '已更新（' + String(s.updatedAt).replace('T', ' ').slice(0, 16) + '）' : 'AI 配音';
+      cur.textContent = '当前录音：' + when + ' · ' + fmtDur(s.duration);
+    });
   }
-  function setDishes(arr){
-    currentDishes = Array.isArray(arr) ? arr.slice(0, 12) : [];
-    renderDishes();
+  async function refreshAudioInfo(){
+    try{
+      const r = await fetchTimed(api('/api/g4_audio'), 6000);
+      const d = await r.json();
+      if(d && d.ok) renderSlotStatus(d.slots);
+    }catch(e){}
   }
-  function addDish(){
-    const input = $('#dishInput');
-    const v = input.value.replace(/\s+/g, ' ').trim();
-    if(!v) return;
-    if(v.length > 16){ setMsg('菜名太长了，控制在 16 个字以内'); return; }
-    if(currentDishes.includes(v)){ setMsg('这道菜已经加过啦', 'info'); input.value = ''; return; }
-    if(currentDishes.length >= 12){ setMsg('最多添加 12 道菜'); return; }
-    currentDishes.push(v);
-    renderDishes();
-    setMsg('');
-    input.value = '';
-    input.focus();
-  }
-  function updateAudioHint(){
-    const main = $('#dzMain'), sub = $('#dzSub');
-    if(selectedGroupData && selectedGroupData.audio){
-      main.textContent = '点击选择新的 MP3（可选）';
-      sub.textContent = '已有录音：' + (selectedGroupData.audioName || '原录音') + ' · 不选就保留原录音';
-    } else {
-      main.textContent = '点击选择 MP3 文件（可选）';
-      sub.textContent = '或把文件拖到这里 · 单个不超过 30MB · 不传也可以';
-    }
-  }
-  function resetAudio(clearMsg){
-    audioFile = null;
-    const input = $('#audioInput');
-    if(input) input.value = '';
-    const ap = $('#apAudio');
-    if(ap){ ap.pause(); if(ap.src){ URL.revokeObjectURL(ap.src); ap.removeAttribute('src'); } }
-    $('#audioPreview').hidden = true;
-    $('#dropzone').classList.remove('has-file');
-    updateAudioHint();
-    if(clearMsg) setMsg('');
-  }
-  function pickAudio(file){
+  function pickSlotFile(slot, file){
     if(!file) return;
     if(!/\.mp3$/i.test(file.name)){ setMsg('只支持 MP3 格式，请先用格式工厂网页版转成 MP3 再上传'); return; }
     if(file.size > 30 * 1024 * 1024){ setMsg('文件超过 30MB，请剪短一点再传'); return; }
     if(file.size <= 0){ setMsg('这个文件是空的，请重新选择'); return; }
-    audioFile = file;
+    pickedFiles[slot] = file;
     setMsg('');
-    $('#dzMain').textContent = file.name;
-    $('#dzSub').textContent = fmtSize(file.size) + ' · 点击可重新选择';
-    $('#dropzone').classList.add('has-file');
-    $('#apName').textContent = file.name;
-    $('#apSize').textContent = fmtSize(file.size);
-    const prev = $('#audioPreview');
-    prev.hidden = false;
-    const ap = $('#apAudio');
+    const box = document.querySelector('.audio-slot[data-slot="' + slot + '"]');
+    if(box) box.classList.add('has-file');
+    const fi = $('#fileinfo-' + slot);
+    fi.textContent = file.name + ' · ' + fmtSize(file.size);
+    fi.classList.add('has');
+    $('#apname-' + slot).textContent = file.name;
+    $('#apsize-' + slot).textContent = fmtSize(file.size);
+    $('#preview-' + slot).hidden = false;
+    const ap = $('#apaudio-' + slot);
     if(ap.src) URL.revokeObjectURL(ap.src);
     ap.src = URL.createObjectURL(file);
+  }
+  function clearSlot(slot){
+    pickedFiles[slot] = null;
+    const input = $('#file-' + slot);
+    if(input) input.value = '';
+    const ap = $('#apaudio-' + slot);
+    if(ap){ ap.pause(); if(ap.src){ URL.revokeObjectURL(ap.src); ap.removeAttribute('src'); } }
+    const prev = $('#preview-' + slot);
+    if(prev) prev.hidden = true;
+    const box = document.querySelector('.audio-slot[data-slot="' + slot + '"]');
+    if(box) box.classList.remove('has-file');
+    const fi = $('#fileinfo-' + slot);
+    if(fi){ fi.textContent = '还没有选择文件'; fi.classList.remove('has'); }
   }
   function renderExisting(groups){
     const box = $('#existingLinks');
@@ -620,219 +608,100 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     box.hidden = false;
     box.innerHTML = '<b>已上线的小组</b>' + items.map(n => {
       const g = groups[String(n)];
-      return '<a href="?group=' + n + '">第 ' + n + ' 组 · ' + esc(g.name) + ' ↗</a>';
+      return '<a href="?group=' + n + '">第 ' + n + ' 组 · ' + esc(cleanName(g.name) || BASE_GROUPS[n]) + ' ↗</a>';
     }).join('');
   }
-  function optionLabel(n, groups){
-    const g = (groups && groups[String(n)]) || {};
-    const nm = (CUSTOM_NAME_GROUPS[n] && !g.hasContent) ? '组名待填写' : (cleanName(g.name) || BASE_GROUPS[n]);
-    return '第 ' + n + ' 组 · ' + nm + (g.hasContent ? '（已上传）' : '');
-  }
-  function refreshOptionLabels(groups){
-    document.querySelectorAll('#groupSel option').forEach(o => {
-      const n = o.value, g = groups[n] || {};
-      o.dataset.name = cleanName(g.name) || BASE_GROUPS[n];
-      o.textContent = optionLabel(n, groups);
-    });
-  }
-  async function loadGroupIntoForm(n){
-    const seq = ++loadSeq;
-    const sel = $('#groupSel');
-    const opt = sel.querySelector('option[value="' + n + '"]');
-    const custom = !!CUSTOM_NAME_GROUPS[n];
-    let baseName = custom ? '' : BASE_GROUPS[n];
-    if(opt && !custom){
-      baseName = cleanName(opt.dataset.name) || baseName;
-    }
-    $('#groupName').value = baseName;
-    $('#groupName').placeholder = custom ? '请填写你们组的组名' : '例如：弋云梦梵';
-    $('#groupStatus').textContent = '';
-    selectedGroupData = null;
-    setDishes([]);
-    resetAudio(false);
-    const d = await fetchGroupFresh(n);
-    if(seq !== loadSeq) return;
-    selectedGroupData = d || null;
-    if(d){
-      const loaded = cleanName(d.name);
-      $('#groupName').value = custom ? loaded : (loaded || baseName);
-      setDishes(d.dishes || []);
-      if(d.updatedAt){
-        $('#groupStatus').textContent = '这一组已经上传过，重新提交会修改原来的内容' + (d.audio ? '；不选新音频则保留原录音' : '；音频可选');
-      } else if((d.dishes || []).length){
-        $('#groupStatus').textContent = '已预填现有菜单' + (d.audio ? '，修改后重新提交即可更新' : '，可补传 MP3 音频（可选），提交即可上线');
-      }
-    } else {
-      if(custom) $('#groupName').value = '';
-      $('#groupStatus').textContent = custom
-        ? '这一组还没有上传作品；这一组没有预设组名，请先自己填写组名，再填菜单提交（音频可选）'
-        : '这一组还没有上传作品，填好菜单后提交即可（音频可选）';
-    }
-    updateAudioHint();
-    $('#dangerRow').hidden = !d;
-  }
+
   async function initUpload(){
     $('#uploadView').hidden = false;
     $('#viewView').hidden = true;
-    document.title = '上传小组作品 | 营养午餐成果展';
-    const idx = await fetchIndex();
-    const groups = idx.groups || {};
-    const sel = $('#groupSel');
-    sel.innerHTML = [1,2,3,4,5,6,7,8].map(n => {
-      return '<option value="' + n + '" data-name="' + esc(cleanName((groups[String(n)] || {}).name) || BASE_GROUPS[n]) + '">' +
-        esc(optionLabel(n, groups)) + '</option>';
-    }).join('');
-    if(uploadPrefill) sel.value = String(uploadPrefill);
-    else {
-      let saved = null;
-      try{ saved = localStorage.getItem('lunch_upload_group'); }catch(e){}
-      if(saved && groups[saved]) sel.value = saved;
-      else sel.value = '1';
+    document.title = '第 4 组 · 录音补传 | 营养午餐成果展';
+    if(uploadPrefill && uploadPrefill !== 4){
+      setMsg('第 ' + uploadPrefill + ' 组的上传已关闭，这里仅开放第 4 组两道新菜的录音补传', 'info');
     }
-    await loadGroupIntoForm(Number(sel.value));
-    renderExisting(groups);
-
-    sel.addEventListener('change', () => {
-      try{ localStorage.setItem('lunch_upload_group', sel.value); }catch(e){}
-      loadGroupIntoForm(Number(sel.value));
-    });
-    $('#dishAdd').addEventListener('click', addDish);
-    $('#dishInput').addEventListener('keydown', (e) => {
-      if(e.key === 'Enter'){ e.preventDefault(); addDish(); }
-    });
-    $('#dishList').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-i]');
-      if(!btn) return;
-      currentDishes.splice(Number(btn.dataset.i), 1);
-      renderDishes();
-    });
-    $('#audioInput').addEventListener('change', (e) => pickAudio(e.target.files && e.target.files[0]));
-
-    const dz = $('#dropzone');
-    ['dragenter','dragover'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('drag'); }));
-    ['dragleave','dragend'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('drag'); }));
-    dz.addEventListener('drop', (e) => {
-      e.preventDefault(); dz.classList.remove('drag');
-      const files = e.dataTransfer && e.dataTransfer.files;
-      if(files && files.length > 1){ setMsg('只能上传 1 个音频文件，请只选一个 MP3'); return; }
-      pickAudio(files && files[0]);
+    Object.keys(SLOT_META).forEach(slot => {
+      const input = $('#file-' + slot);
+      input.addEventListener('change', (e) => pickSlotFile(slot, e.target.files && e.target.files[0]));
+      const box = document.querySelector('.audio-slot[data-slot="' + slot + '"]');
+      box.querySelector('.slot-pick').addEventListener('click', () => input.click());
+      ['dragenter','dragover'].forEach(ev => box.addEventListener(ev, (e) => { e.preventDefault(); box.classList.add('drag'); }));
+      ['dragleave','dragend'].forEach(ev => box.addEventListener(ev, (e) => { e.preventDefault(); box.classList.remove('drag'); }));
+      box.addEventListener('drop', (e) => {
+        e.preventDefault(); box.classList.remove('drag');
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if(files && files.length){ pickSlotFile(slot, files[0]); }
+      });
     });
     window.addEventListener('dragover', (e) => e.preventDefault());
     window.addEventListener('drop', (e) => e.preventDefault());
 
+    const idx = await fetchIndex();
+    renderExisting((idx && idx.groups) || {});
+    refreshAudioInfo();
+
     $('#uploadForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       setMsg('');
-      const n = Number(sel.value);
-      const name = $('#groupName').value.replace(/\s+/g, ' ').trim();
-      if(!name){ setMsg(CUSTOM_NAME_GROUPS[n] ? '请填写你们组的组名（这一组没有预设名称）' : '请填写小组名'); $('#groupName').focus(); return; }
-      if(CUSTOM_NAME_GROUPS[n] && PLACEHOLDER_NAMES[name]){ setMsg('请填写你们组自己的组名，不要用「' + name + '」'); $('#groupName').focus(); return; }
-      if(!currentDishes.length){ setMsg('请至少添加 1 道菜品'); $('#dishInput').focus(); return; }
       const code = $('#codeInput').value.trim();
-      if(!code){ setMsg('请填写小组口令（找老师或第 4 组要）'); $('#codeInput').focus(); return; }
-
-      const hasNewAudio = !!audioFile;
-      const fd = new FormData();
-      fd.append('group', String(n));
-      fd.append('name', name);
-      fd.append('dishes', JSON.stringify(currentDishes));
-      fd.append('code', code);
-      if(hasNewAudio) fd.append('audio', audioFile, audioFile.name);
+      if(!code){ setMsg('请填写第 4 组口令'); $('#codeInput').focus(); return; }
+      const slots = Object.keys(SLOT_META).filter(s => !!pickedFiles[s]);
+      if(!slots.length){ setMsg('请至少选择一段要上传的 MP3 录音'); return; }
 
       const btn = $('#submitBtn'), lab = $('#submitLabel');
+      const done = [];
       btn.disabled = true;
-      lab.textContent = hasNewAudio ? '正在上传…' : '正在保存…';
-      setMsg(hasNewAudio ? '正在上传并转码，请稍等几秒…' : '正在保存菜单…', 'info');
       try{
-        const r = await fetch(api('/api/upload'), {method:'POST', body: fd});
-        let data = null;
-        try{ data = await r.json(); }catch(err){}
-        if(!r.ok || !data || !data.ok) throw new Error((data && data.error) || '上传失败，请稍后再试');
-        showSuccess(data);
-        await loadGroupIntoForm(n);
+        for(let i = 0; i < slots.length; i++){
+          const slot = slots[i];
+          lab.textContent = '正在上传（' + (i + 1) + '/' + slots.length + '）…';
+          setMsg('正在上传并转码「' + SLOT_META[slot] + '」…', 'info');
+          const fd = new FormData();
+          fd.append('slot', slot);
+          fd.append('code', code);
+          fd.append('audio', pickedFiles[slot], pickedFiles[slot].name);
+          const r = await fetch(api('/api/g4_audio'), {method:'POST', body: fd});
+          let data = null;
+          try{ data = await r.json(); }catch(err){}
+          if(!r.ok || !data || !data.ok) throw new Error((data && data.error) || '上传失败，请稍后再试');
+          done.push(data);
+          clearSlot(slot);
+        }
+        await refreshAudioInfo();
         const fresh = await fetchIndex();
-        renderExisting(fresh.groups || {});
-        refreshOptionLabels(fresh.groups || {});
+        renderExisting((fresh && fresh.groups) || {});
+        setMsg('');
+        showAudioSuccess(done, false);
       }catch(err){
         const m = err && err.message ? err.message : '';
-        setMsg((m && !/failed to fetch|networkerror|load failed/i.test(m)) ? m : '上传失败：网络或服务暂时不可用，请稍后重试');
+        if(done.length){
+          await refreshAudioInfo();
+          showAudioSuccess(done, true);
+        } else {
+          setMsg((m && !/failed to fetch|networkerror|load failed/i.test(m)) ? m : '上传失败：网络或服务暂时不可用，请稍后重试');
+        }
       }finally{
-        btn.disabled = false; lab.textContent = '提交作品';
-      }
-    });
-
-    $('#deleteBtn').addEventListener('click', async () => {
-      const n = Number(sel.value);
-      const code = $('#codeInput').value.trim();
-      if(!code){ setMsg('请先填写小组口令，再删除本组作品'); $('#codeInput').focus(); return; }
-      const name = $('#groupName').value.replace(/\s+/g, ' ').trim() || BASE_GROUPS[n];
-      if(!window.confirm('确定删除第 ' + n + ' 组「' + name + '」的全部作品吗？菜单和录音都会被清空，无法恢复。')) return;
-      const b = $('#deleteBtn');
-      b.disabled = true; b.textContent = '正在删除…';
-      setMsg('正在删除本组作品…', 'info');
-      try{
-        const fd = new FormData();
-        fd.append('group', String(n));
-        fd.append('code', code);
-        const r = await fetch(api('/api/delete'), {method:'POST', body: fd});
-        let data = null;
-        try{ data = await r.json(); }catch(err){}
-        if(!r.ok || !data || !data.ok) throw new Error((data && data.error) || '删除失败，请稍后再试');
-        await loadGroupIntoForm(n);
-        const fresh = await fetchIndex();
-        renderExisting(fresh.groups || {});
-        refreshOptionLabels(fresh.groups || {});
-        setMsg('已删除第 ' + n + ' 组的作品，可以重新上传', 'ok');
-      }catch(err){
-        const m = err && err.message ? err.message : '';
-        setMsg((m && !/failed to fetch|networkerror|load failed/i.test(m)) ? m : '删除失败：网络或服务暂时不可用，请稍后重试');
-      }finally{
-        b.disabled = false; b.textContent = '删除本组作品';
+        btn.disabled = false; lab.textContent = '上传录音';
       }
     });
 
     $('#okAgain').addEventListener('click', () => {
       $('#successModal').hidden = true;
-      resetAudio(true);
+      setMsg('');
     });
   }
 
-  function shareUrl(n){
-    const u = new URL(location.href);
-    u.hash = '';
-    const params = new URLSearchParams();
-    const sc = new URLSearchParams(location.search).get('sharecode');
-    if(sc) params.set('sharecode', sc);
-    params.set('group', String(n));
-    u.search = params.toString();
-    return u.toString();
-  }
-
-  function showSuccess(data){
-    const n = data.group, name = data.name;
-    setMsg('');
-    const hasAudio = !!(data.hasAudio || data.duration);
-    const count = data.dishes ? data.dishes.length : 0;
-    $('#okTitle').textContent = '第 ' + n + ' 组 · ' + name + (data.updated ? ' 已更新' : ' 已上线');
-    const desc = hasAudio
-      ? (data.updated ? '修改已保存' : '菜单和介绍录音都传好了') + '，共 ' + count + ' 道菜' +
-        (data.duration ? ' · 录音 ' + fmtTime(data.duration) : '') + '。<br>扫码或复制直链发给同学，就能打开你们组的展示页。'
-      : (data.updated ? '修改已保存' : '菜单已上线') + '，共 ' + count + ' 道菜；本组还没有介绍录音（可选，之后可以随时补传）。' +
-        '<br>扫码或复制直链发给同学，就能打开你们组的展示页。';
-    $('#okDesc').innerHTML = desc;
-    $('#okView').href = '?group=' + n;
-    const url = shareUrl(n);
-    $('#shareUrl').textContent = url;
-    const box = $('#qrBox');
-    try{
-      const qr = qrcode(0, 'M');
-      qr.addData(url);
-      qr.make();
-      box.innerHTML = qr.createSvgTag({cellSize: 4, margin: 2, scalable: true});
-    }catch(err){
-      box.innerHTML = '<span style="font-size:.72rem;color:var(--ink-2);line-height:1.7;padding:8px">二维码生成失败，请复制下方链接分享</span>';
-    }
-    $('#copyLink').textContent = '复制直链';
+  function showAudioSuccess(list, partial){
+    $('#okTitle').textContent = '第 4 组 · 弋云梦梵 录音已更新';
+    const parts = list.map(d => '「' + d.label + '」' + fmtDur(d.duration));
+    const total = list.length ? (Number(list[list.length - 1].totalDuration) || 0) : 0;
+    $('#okDesc').innerHTML = parts.join('、') + ' 的新录音已上线，对应那一幕已换成新配音。' +
+      (total ? '<br>整段介绍录音已重新拼接，共 ' + fmtTime(total) + '。' : '') +
+      (partial ? '<br>其余选择的上传没有成功，可以稍后重试。' : '') +
+      '<br>可以打开第 4 组展示页查看效果。';
+    const sb = $('.share-box');
+    if(sb) sb.style.display = 'none';
+    $('#okView').href = '?group=4';
+    $('#okView').textContent = '查看第 4 组展示页';
     $('#successModal').hidden = false;
   }
 
@@ -859,14 +728,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     $('#uploadView').hidden = true;
     $('#vGroupNo').textContent = '第 ' + n + ' 组';
     $('#vGroupName').textContent = BASE_GROUPS[n];
-    $('#emptyUpload').href = '?upload=' + n;
-    $('#vUploadLink').href = '?upload=' + n;
+    $('#emptyUpload').hidden = true;
+    $('#vUploadLink').hidden = true;
     document.title = '第 ' + n + ' 组 | 营养午餐成果展';
 
     const idx = await fetchIndex();
     renderNav(n, idx.groups || {});
     $('#emptyTitle').textContent = '第 ' + n + ' 组还没有上传作品';
-    $('#emptyDesc').innerHTML = '菜单还没传上来，<br>可以先看看别的组，或者直接帮这一组上传。';
+    $('#emptyDesc').innerHTML = '作品上传通道已关闭，<br>可以先看看其他小组。';
     const data = await fetchGroup(n);
     if(!data){
       $('#emptyView').hidden = false;
@@ -919,7 +788,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     } else {
       $('#coverAudio').hidden = true;
       $('#coverTip').hidden = false;
-      $('#coverTip').innerHTML = '本组还没有上传介绍录音（可选），<a href="?upload=' + n + '">去补传音频</a>';
+      $('#coverTip').textContent = '本组还没有上传介绍录音。';
     }
   }
   function renderNav(active, groups){
