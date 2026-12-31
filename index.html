@@ -31,9 +31,17 @@ body{
   position:relative;
   -webkit-tap-highlight-color:transparent;
 }
+/* 暗角：把视线聚到中间 */
+body::after{
+  content:'';position:fixed;inset:0;z-index:4;pointer-events:none;
+  background:radial-gradient(125% 95% at 50% 45%, transparent 52%, rgba(3,4,14,.55) 100%);
+}
 
 /* 星空 */
-.stars{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.stars{
+  position:fixed;inset:-14px;z-index:0;pointer-events:none;overflow:hidden;
+  transition:transform .55s cubic-bezier(.2,.6,.2,1);will-change:transform;
+}
 .stars i{
   position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);
   border-radius:50%;background:#fff;opacity:.12;
@@ -42,15 +50,54 @@ body{
 }
 @keyframes star{from{opacity:.06;transform:scale(.75)}to{opacity:.9;transform:scale(1.15)}}
 
+/* 流星 */
+.meteor{
+  position:fixed;z-index:0;width:150px;height:1.5px;border-radius:2px;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,rgba(255,250,235,0),rgba(255,250,235,.9));
+  animation:meteor 1.15s ease-out forwards;
+}
+@keyframes meteor{
+  0%{opacity:0;transform:translate(0,0) rotate(35deg)}
+  12%{opacity:1}
+  100%{opacity:0;transform:translate(260px,190px) rotate(35deg)}
+}
+
+/* 城市天际线 */
+.skyline{
+  position:fixed;left:0;right:0;bottom:0;height:clamp(120px,23vh,220px);
+  z-index:2;pointer-events:none;overflow:hidden;
+  transition:transform .6s cubic-bezier(.2,.6,.2,1);will-change:transform;
+}
+.skyline .layer{position:absolute;left:-2%;right:-2%;bottom:0;display:flex;align-items:flex-end}
+.skyline .layer.far{height:80%;opacity:.95}
+.skyline .layer.near{height:58%}
+.bld{position:relative;flex:0 0 auto;margin:0 .3px;border-radius:1.5px 1.5px 0 0;
+  background:linear-gradient(180deg,#0d1436,#0a0f28)}
+.layer.near .bld{background:linear-gradient(180deg,#070b1e,#040612)}
+.bld .w{
+  position:absolute;width:3px;height:4px;border-radius:.5px;background:#ffd98a;
+  box-shadow:0 0 6px rgba(255,200,110,.55);opacity:.5;
+  animation:win 6s ease-in-out var(--dl,0s) infinite alternate;
+}
+@keyframes win{0%,100%{opacity:.16}50%{opacity:.85}}
+
 /* 烟花画布 */
 #fx{position:fixed;inset:0;z-index:1;pointer-events:none}
 
 /* 主舞台 */
 .stage{
-  position:relative;z-index:2;width:100%;max-width:1180px;
+  position:relative;z-index:3;width:100%;max-width:1180px;
   padding:28px 18px calc(28px + env(safe-area-inset-bottom));
   text-align:center;
 }
+
+/* 入场动画 */
+.intro > *{animation:enter .9s cubic-bezier(.2,.7,.2,1) both}
+.intro .eyebrow{animation-delay:.05s}
+.intro h1{animation-delay:.16s}
+.intro .count{animation-delay:.28s}
+.intro .meta{animation-delay:.42s}
+@keyframes enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 
 .intro .eyebrow{
   display:inline-flex;align-items:center;gap:12px;
@@ -92,11 +139,13 @@ body{
   border:1px solid var(--line);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 26px 60px -30px rgba(0,0,0,.9);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .4s,box-shadow .4s;
 }
 .unit::before{
   content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:radial-gradient(120% 80% at 50% -10%,rgba(245,210,138,.16),transparent 55%);
 }
+.unit:hover{transform:translateY(-2px)}
 .unit.hide{display:none}
 .num{
   position:relative;
@@ -108,6 +157,7 @@ body{
   background:linear-gradient(180deg,#fff8e3 0%,#f6d489 52%,#d99f40 100%);
   -webkit-background-clip:text;background-clip:text;
   filter:drop-shadow(0 0 18px rgba(245,200,110,.32));
+  transition:filter .5s;
 }
 .lab{
   margin-top:clamp(6px,1vw,12px);
@@ -116,6 +166,19 @@ body{
 }
 @keyframes tick{0%{transform:scale(1.07)}100%{transform:scale(1)}}
 .unit.tick .num{animation:tick .45s ease-out}
+
+/* 最后十秒：暖红脉冲 */
+body.final .unit{
+  border-color:rgba(255,170,110,.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 36px -8px rgba(255,140,70,.55),0 26px 60px -30px rgba(0,0,0,.9);
+}
+body.final .num{
+  background:linear-gradient(180deg,#fff5df,#ffc978 52%,#ff9360);
+  -webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 0 24px rgba(255,150,90,.55));
+}
+body.final .unit[data-u="s"]{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
 
 /* 时间 / 进度 */
 .meta{
@@ -181,6 +244,109 @@ body.ended .celebrate{
 }
 .celebrate .hint{margin-top:clamp(22px,4vh,40px)}
 
+/* 暗钮：藏在右下角的一颗会呼吸的星点 */
+.secret{
+  position:fixed;z-index:6;padding:0;border:0;background:none;cursor:pointer;
+  right:calc(4px + env(safe-area-inset-right));
+  bottom:calc(2px + env(safe-area-inset-bottom));
+  width:54px;height:54px;display:flex;align-items:center;justify-content:center;
+  -webkit-tap-highlight-color:transparent;
+}
+.secret::before{
+  content:'';width:6px;height:6px;border-radius:50%;background:#fff6d8;
+  box-shadow:0 0 8px 2px rgba(255,235,180,.55);
+  opacity:.22;transition:opacity .3s,transform .3s,box-shadow .3s;
+  animation:breathe 4.6s ease-in-out infinite;
+}
+@keyframes breathe{0%,100%{opacity:.1}50%{opacity:.42}}
+.secret:hover::before,.secret:focus-visible::before{
+  animation:none;opacity:.95;transform:scale(1.6);
+  box-shadow:0 0 14px 3px rgba(255,235,180,.75);
+}
+.secret:focus-visible{outline:1px solid rgba(246,211,138,.5);outline-offset:-4px;border-radius:50%}
+.secret.auto::before{animation-duration:1.8s}
+
+/* 隐藏控制台 */
+.panel{
+  position:fixed;z-index:20;
+  right:calc(16px + env(safe-area-inset-right));
+  bottom:calc(62px + env(safe-area-inset-bottom));
+  width:min(328px,calc(100vw - 32px));
+  padding:18px 18px 14px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(22,26,58,.88),rgba(12,15,38,.92));
+  border:1px solid rgba(246,211,138,.32);
+  box-shadow:0 30px 70px -24px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.08);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  color:var(--ink);
+  opacity:0;visibility:hidden;transform:translateY(10px) scale(.97);transform-origin:bottom right;
+  transition:opacity .22s ease,transform .22s cubic-bezier(.2,.8,.2,1),visibility 0s linear .25s;
+}
+.panel.open{
+  opacity:1;visibility:visible;transform:none;
+  transition:opacity .22s ease,transform .22s cubic-bezier(.2,.8,.2,1),visibility 0s;
+}
+.p-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.p-eyebrow{display:block;margin-bottom:4px;font-size:10px;letter-spacing:.28em;color:rgba(245,210,138,.75)}
+.panel h3{font-size:17px;font-weight:600;letter-spacing:.14em}
+.p-close{
+  width:32px;height:32px;border-radius:50%;border:1px solid rgba(246,211,138,.22);
+  background:rgba(255,255,255,.04);color:rgba(244,238,219,.7);font-size:15px;line-height:1;
+  cursor:pointer;transition:.18s;
+}
+.p-close:hover{background:rgba(245,210,138,.14);color:#ffe6b0}
+.p-label{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;
+  font-size:12px;letter-spacing:.1em;color:rgba(244,238,219,.66)}
+.p-label output{color:var(--gold);font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.p-row{display:flex;gap:10px;align-items:center}
+.p-row input[type=range]{
+  flex:1;height:4px;border-radius:4px;outline:none;cursor:pointer;
+  -webkit-appearance:none;appearance:none;
+  background:linear-gradient(90deg,rgba(245,210,138,.55),rgba(255,255,255,.14));
+}
+.p-row input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;
+  background:linear-gradient(180deg,#fff0c4,#e8b45a);border:0;cursor:pointer;
+  box-shadow:0 0 10px rgba(245,200,110,.7);
+}
+.p-row input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;border-radius:50%;border:0;cursor:pointer;
+  background:linear-gradient(180deg,#fff0c4,#e8b45a);box-shadow:0 0 10px rgba(245,200,110,.7);
+}
+.p-num{
+  width:64px;padding:7px 4px;text-align:center;border-radius:10px;
+  border:1px solid rgba(246,211,138,.3);background:rgba(255,255,255,.05);
+  color:var(--gold);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;
+  outline:none;font-family:inherit;
+}
+.p-num:focus{border-color:rgba(246,211,138,.7);box-shadow:0 0 0 3px rgba(246,211,138,.12)}
+.p-chips{display:flex;gap:8px;margin:12px 0 14px}
+.p-chips button{
+  flex:1;padding:6px 0;border-radius:999px;cursor:pointer;transition:.18s;
+  border:1px solid rgba(246,211,138,.22);background:rgba(255,255,255,.03);
+  color:rgba(244,238,219,.7);font-size:12px;font-family:inherit;
+}
+.p-chips button:hover{background:rgba(245,210,138,.1);color:#ffe6b0}
+.p-chips button.on{background:rgba(245,210,138,.16);border-color:rgba(246,211,138,.55);color:#ffe6b0}
+.p-go{
+  width:100%;padding:12px 0;border-radius:12px;border:0;cursor:pointer;
+  font-family:inherit;font-size:14px;font-weight:600;letter-spacing:.12em;color:#2a1b05;
+  background:linear-gradient(180deg,#ffeec2,#eeb75c);
+  box-shadow:0 12px 26px -12px rgba(240,190,100,.65);
+  transition:filter .18s,transform .12s;
+}
+.p-go:hover{filter:brightness(1.06)}
+.p-go:active{transform:translateY(1px);filter:brightness(.96)}
+.p-foot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;
+  font-size:12px;color:rgba(244,238,219,.55)}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.switch input{display:none}
+.switch i{position:relative;display:inline-block;width:30px;height:17px;border-radius:99px;
+  background:rgba(255,255,255,.14);transition:.2s}
+.switch i::after{content:'';position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;
+  background:#f3e7c8;transition:.2s}
+.switch input:checked + i{background:rgba(245,200,110,.55)}
+.switch input:checked + i::after{transform:translateX(13px);background:#fff8e3}
+
 @media (max-width:480px){
   .clock{font-size:11px;letter-spacing:.04em}
 }
@@ -189,10 +355,24 @@ body.ended .celebrate{
   .unit{min-width:70px;padding:12px 6px 10px}
   .lab{letter-spacing:.25em;padding-left:.25em}
 }
+@media (max-height:620px){
+  .intro .eyebrow{margin-bottom:10px;padding:6px 16px}
+  .intro h1{margin-bottom:14px;font-size:clamp(18px,3vw,28px)}
+  .num{font-size:clamp(30px,5.6vh,60px)}
+  .meta{margin-top:14px;gap:8px}
+  .hint{display:none}
+  .skyline{height:clamp(70px,16vh,120px)}
+  .celebrate .year{font-size:clamp(64px,16vh,140px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .stars i,.bld .w{animation:none}
+  .intro > *{animation:none}
+}
 </style>
 </head>
 <body>
 <div class="stars" id="stars" aria-hidden="true"></div>
+<div class="skyline" id="skyline" aria-hidden="true"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <main class="stage">
@@ -225,6 +405,38 @@ body.ended .celebrate{
   </div>
 </main>
 
+<button class="secret" id="secretBtn" type="button" aria-label="烟花齐射控制台" aria-expanded="false" aria-controls="panel"></button>
+
+<aside class="panel" id="panel" aria-hidden="true" aria-label="烟花齐射控制台">
+  <div class="p-head">
+    <div>
+      <span class="p-eyebrow">SECRET · 齐射</span>
+      <h3>一排烟花</h3>
+    </div>
+    <button class="p-close" id="panelClose" type="button" aria-label="关闭">×</button>
+  </div>
+
+  <label class="p-label" for="cntRange"><span>一排数量</span><output id="cntOut" for="cntRange cntNum">16</output></label>
+  <div class="p-row">
+    <input type="range" id="cntRange" min="1" max="100" step="1" value="16">
+    <input class="p-num" type="number" id="cntNum" min="1" max="100" step="1" value="16" inputmode="numeric" aria-label="烟花个数">
+  </div>
+
+  <div class="p-chips" id="chips">
+    <button type="button" data-n="8">8 发</button>
+    <button type="button" data-n="16" class="on">16 发</button>
+    <button type="button" data-n="32">32 发</button>
+    <button type="button" data-n="64">64 发</button>
+  </div>
+
+  <button class="p-go" id="volleyBtn" type="button">放一排 · <span id="goN">16</span> 发</button>
+
+  <div class="p-foot">
+    <label class="switch"><input type="checkbox" id="autoBox"><i></i>自动连放</label>
+    <span>点空白处或 Esc 关闭</span>
+  </div>
+</aside>
+
 <script>
 (function(){
   'use strict';
@@ -234,6 +446,7 @@ body.ended .celebrate{
   var TAU = Math.PI * 2;
   function rnd(a,b){ return a + Math.random() * (b - a); }
   function pad(n){ return String(n).padStart(2,'0'); }
+  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
 
   /* ---------- 星空 ---------- */
   (function(){
@@ -252,6 +465,81 @@ body.ended .celebrate{
     box.appendChild(frag);
   })();
 
+  /* ---------- 城市天际线 ---------- */
+  var skyline = document.getElementById('skyline');
+  function buildSkyline(){
+    if (!skyline) return;
+    skyline.innerHTML = '';
+    var W0 = window.innerWidth;
+    var layers = [
+      { cls:'far',  hMin:.34, hMax:.95, wMin:26, wMax:62, gap:1, win:.075, pxH:150 },
+      { cls:'near', hMin:.22, hMax:.78, wMin:30, wMax:78, gap:2, win:.11,  pxH:110 }
+    ];
+    layers.forEach(function(cfg){
+      var layer = document.createElement('div');
+      layer.className = 'layer ' + cfg.cls;
+      var x = 0, guard = 0;
+      while (x < W0 + 140 && guard++ < 200){
+        var bw = Math.round(rnd(cfg.wMin, cfg.wMax));
+        var bh = Math.round(rnd(cfg.hMin, cfg.hMax) * 100);
+        var b = document.createElement('div');
+        b.className = 'bld';
+        b.style.width = bw + 'px';
+        b.style.height = bh + '%';
+        // 零星窗灯
+        var cols = Math.max(1, Math.floor((bw - 8) / 9));
+        var rows = Math.max(1, Math.floor((bh / 100 * cfg.pxH - 8) / 11));
+        for (var r = 0; r < rows; r++){
+          for (var c = 0; c < cols; c++){
+            if (Math.random() < cfg.win){
+              var w = document.createElement('span');
+              w.className = 'w';
+              w.style.left = (6 + c * 9) + 'px';
+              w.style.top = (6 + r * 11) + 'px';
+              w.style.setProperty('--dl', (-Math.random()*6).toFixed(1) + 's');
+              b.appendChild(w);
+            }
+          }
+        }
+        layer.appendChild(b);
+        x += bw + cfg.gap;
+      }
+      skyline.appendChild(layer);
+    });
+  }
+  buildSkyline();
+  var skyT = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(skyT);
+    skyT = setTimeout(buildSkyline, 250);
+  });
+
+  /* ---------- 流星 ---------- */
+  function meteor(){
+    if (document.hidden) return;
+    var m = document.createElement('div');
+    m.className = 'meteor';
+    m.style.left = rnd(window.innerWidth * .1, window.innerWidth * .78) + 'px';
+    m.style.top = rnd(0, window.innerHeight * .42) + 'px';
+    m.style.animationDuration = rnd(.9, 1.5).toFixed(2) + 's';
+    document.body.appendChild(m);
+    setTimeout(function(){ m.remove(); }, 2200);
+  }
+  setTimeout(meteor, 2200);
+  setInterval(function(){
+    if (Math.random() < .65) meteor();
+  }, 7200);
+
+  /* ---------- 视差 ---------- */
+  var starsBox = document.getElementById('stars');
+  window.addEventListener('pointermove', function(e){
+    if (e.pointerType === 'touch') return;
+    var nx = (e.clientX / window.innerWidth - .5) * 2;
+    var ny = (e.clientY / window.innerHeight - .5) * 2;
+    starsBox.style.transform = 'translate3d(' + (nx * -7).toFixed(1) + 'px,' + (ny * -5).toFixed(1) + 'px,0)';
+    skyline.style.transform = 'translate3d(' + (nx * 4).toFixed(1) + 'px,0,0)';
+  });
+
   /* ---------- 烟花 ---------- */
   var cvs = document.getElementById('fx');
   var ctx = cvs.getContext('2d');
@@ -267,6 +555,7 @@ body.ended .celebrate{
   window.addEventListener('resize', fit);
 
   var rockets = [], sparks = [];
+  var MAX_SPARKS = 3600;
 
   function fire(tx, ty, opt){
     opt = opt || {};
@@ -274,13 +563,14 @@ body.ended .celebrate{
     var sx = tx + rnd(-40, 40);
     rockets.push({
       x0: sx, y0: H + 10, x: sx, y: H + 10,
-      tx: tx, ty: ty, t: 0, dur: rnd(.65, 1.05),
-      hue: hue, size: rnd(1.4, 2.2)
+      tx: tx, ty: clamp(ty, H * .08, H * .66), t: 0,
+      dur: opt.dur != null ? opt.dur : rnd(.65, 1.05),
+      hue: hue, size: rnd(1.4, 2.2), cnt: opt.cnt || 0
     });
   }
 
-  function burst(x, y, hue){
-    var count = Math.round(rnd(70, 130));
+  function burst(x, y, hue, cntOpt){
+    var count = cntOpt || Math.round(rnd(70, 130));
     var power = rnd(95, 185);
     for (var i = 0; i < count; i++){
       var a = rnd(0, TAU);
@@ -292,7 +582,29 @@ body.ended .celebrate{
         size: rnd(.9, 2.2)
       });
     }
-    sparks.push({ x:x, y:y, vx:0, vy:0, life:.18, max:.18, white:true, size: rnd(18, 30) });
+    sparks.push({ x:x, y:y, vx:0, vy:0, life:.16, max:.16, white:true, size: rnd(14, 22) });
+    if (sparks.length > MAX_SPARKS) sparks.splice(0, sparks.length - MAX_SPARKS);
+  }
+
+  /* 一排烟花：数量 n，从左到右依次升空，高度成波浪、颜色走彩虹 */
+  function volley(n){
+    n = clamp(Math.round(Number(n) || 1), 1, 100);
+    var margin = W * .055, span = W - margin * 2;
+    var step = n === 1 ? 0 : Math.min(85, 920 / n);
+    var baseHue = Math.random() * 360;
+    var perBurst = Math.round(clamp(130 * Math.sqrt(16 / n), 30, 130));
+    for (var i = 0; i < n; i++){
+      (function(i){
+        var t = n === 1 ? .5 : i / (n - 1);
+        var x = margin + span * t + rnd(-5, 5);
+        var wave = Math.sin(t * Math.PI * 2.6 + .6);
+        var ty = H * (0.25 + 0.11 * wave + rnd(-.035, .035));
+        var hue = (baseHue + t * 265) % 360;
+        setTimeout(function(){
+          fire(x, ty, { hue: hue, cnt: perBurst, dur: rnd(.72, 1.0) });
+        }, Math.round(i * step + rnd(0, 18)));
+      })(i);
+    }
   }
 
   var last = performance.now();
@@ -327,7 +639,7 @@ body.ended .celebrate{
 
       if (p >= 1){
         rockets.splice(i, 1);
-        burst(r.x, r.y, r.hue);
+        burst(r.x, r.y, r.hue, r.cnt);
       }
     }
 
@@ -345,13 +657,13 @@ body.ended .celebrate{
       var a = Math.max(0, s.life / s.max);
       if (s.white){
         var grd = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.size);
-        grd.addColorStop(0, 'rgba(255,250,235,' + (a * .68).toFixed(3) + ')');
+        grd.addColorStop(0, 'rgba(255,250,235,' + (a * .52).toFixed(3) + ')');
         grd.addColorStop(1, 'rgba(255,250,235,0)');
         ctx.fillStyle = grd;
         ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, TAU); ctx.fill();
       } else {
         var tw = (a < .5 && Math.random() < .28) ? .35 : 1;
-        ctx.fillStyle = 'hsla(' + s.hue + ',100%,' + (64 + a * 16).toFixed(0) + '%,' + (a * tw).toFixed(3) + ')';
+        ctx.fillStyle = 'hsla(' + s.hue + ',100%,' + (58 + a * 14).toFixed(0) + '%,' + (a * tw * .88).toFixed(3) + ')';
         ctx.beginPath(); ctx.arc(s.x, s.y, s.size * (.55 + a * .45), 0, TAU); ctx.fill();
       }
     }
@@ -376,8 +688,11 @@ body.ended .celebrate{
     autoTimer = setInterval(shoot, 1050);
   }
 
-  /* 点击放烟花 */
+  /* 点击放烟花（面板和暗钮上的点击不算） */
   window.addEventListener('pointerdown', function(e){
+    var el = e.target;
+    if (el && el.closest && el.closest('.panel, .secret')) return;
+    if (panel.classList.contains('open')) closePanel();
     var x = e.clientX, y = Math.min(Math.max(e.clientY, H * .1), H * .72);
     fire(x, y);
   });
@@ -390,13 +705,22 @@ body.ended .celebrate{
       elClock = document.getElementById('clock'),
       elPct = document.getElementById('pct'),
       elFill = document.getElementById('fill'),
-      secUnit = document.getElementById('secUnit'),
-      unitD = document.querySelector('.unit[data-u="d"]');
-  var lastSec = -1, ended = false;
+      unitD = document.querySelector('.unit[data-u="d"]'),
+      unitH = document.querySelector('.unit[data-u="h"]'),
+      unitM = document.querySelector('.unit[data-u="m"]'),
+      secUnit = document.getElementById('secUnit');
+  var prev = { d:'', h:'', m:'', s:'' }, ended = false;
+
+  function kick(unit){
+    unit.classList.remove('tick');
+    void unit.offsetWidth;
+    unit.classList.add('tick');
+  }
 
   function finish(){
     if (ended) return;
     ended = true;
+    document.body.classList.remove('final');
     document.body.classList.add('ended');
     // 零点祝福：先来一轮
     setTimeout(function(){ fire(W * .5, H * .3); }, 150);
@@ -421,20 +745,17 @@ body.ended .celebrate{
 
     if (d > 0){
       unitD.classList.remove('hide');
-      elD.textContent = String(d);
+      if (String(d) !== prev.d){ elD.textContent = String(d); kick(unitD); prev.d = String(d); }
     } else {
       unitD.classList.add('hide');
     }
-    elH.textContent = pad(h);
-    elM.textContent = pad(m);
-    elS.textContent = pad(s);
+    var sh = pad(h), sm = pad(m), ss = pad(s);
+    if (sh !== prev.h){ elH.textContent = sh; kick(unitH); prev.h = sh; }
+    if (sm !== prev.m){ elM.textContent = sm; kick(unitM); prev.m = sm; }
+    if (ss !== prev.s){ elS.textContent = ss; kick(secUnit); prev.s = ss; }
 
-    if (s !== lastSec){
-      lastSec = s;
-      secUnit.classList.remove('tick');
-      void secUnit.offsetWidth;
-      secUnit.classList.add('tick');
-    }
+    /* 最后 10 秒进入暖红脉冲状态 */
+    document.body.classList.toggle('final', !ended && left > 0 && left <= 10000);
 
     /* 北京时间 */
     var b = new Date(now + 8 * 3600000);
@@ -444,13 +765,112 @@ body.ended .celebrate{
 
     /* 今年已过 */
     var ratio = (now - START) / (END - START);
-    ratio = Math.max(0, Math.min(1, ratio));
+    ratio = clamp(ratio, 0, 1);
     elPct.textContent = (ratio * 100).toFixed(2) + '%';
     elFill.style.width = (ratio * 100).toFixed(2) + '%';
   }
 
   tick();
   setInterval(tick, 100);
+
+  /* ---------- 暗钮 + 隐藏控制台 ---------- */
+  var secretBtn = document.getElementById('secretBtn'),
+      panel = document.getElementById('panel'),
+      panelClose = document.getElementById('panelClose'),
+      cntRange = document.getElementById('cntRange'),
+      cntNum = document.getElementById('cntNum'),
+      cntOut = document.getElementById('cntOut'),
+      goN = document.getElementById('goN'),
+      volleyBtn = document.getElementById('volleyBtn'),
+      chips = document.getElementById('chips'),
+      autoBox = document.getElementById('autoBox');
+  var volleyCount = 16, autoVol = null;
+
+  function loadPrefs(){
+    try {
+      var p = JSON.parse(localStorage.getItem('ny27.secret') || '{}');
+      if (p.n) volleyCount = clamp(Math.round(p.n), 1, 100);
+      if (p.auto) autoBox.checked = true;
+    } catch (err){}
+  }
+  function savePrefs(){
+    try {
+      localStorage.setItem('ny27.secret', JSON.stringify({ n: volleyCount, auto: autoBox.checked }));
+    } catch (err){}
+  }
+
+  function syncCount(v){
+    v = clamp(Math.round(Number(v) || 1), 1, 100);
+    volleyCount = v;
+    cntRange.value = v;
+    cntNum.value = v;
+    cntOut.textContent = v;
+    goN.textContent = v;
+    Array.prototype.forEach.call(chips.children, function(b){
+      b.classList.toggle('on', Number(b.getAttribute('data-n')) === v);
+    });
+    savePrefs();
+  }
+
+  function openPanel(){
+    panel.classList.add('open');
+    panel.setAttribute('aria-hidden', 'false');
+    secretBtn.setAttribute('aria-expanded', 'true');
+  }
+  function closePanel(){
+    panel.classList.remove('open');
+    panel.setAttribute('aria-hidden', 'true');
+    secretBtn.setAttribute('aria-expanded', 'false');
+  }
+  function togglePanel(){
+    if (panel.classList.contains('open')) closePanel(); else openPanel();
+  }
+
+  secretBtn.addEventListener('click', togglePanel);
+  panelClose.addEventListener('click', closePanel);
+
+  cntRange.addEventListener('input', function(){ syncCount(cntRange.value); });
+  cntNum.addEventListener('input', function(){
+    if (cntNum.value === '') return;
+    syncCount(cntNum.value);
+  });
+  cntNum.addEventListener('blur', function(){ syncCount(cntNum.value); });
+  chips.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-n]');
+    if (!b) return;
+    syncCount(b.getAttribute('data-n'));
+  });
+
+  volleyBtn.addEventListener('click', function(){
+    volley(volleyCount);
+  });
+
+  /* 自动连放 */
+  function applyAuto(){
+    if (autoBox.checked){
+      if (!autoVol){
+        volley(volleyCount);
+        autoVol = setInterval(function(){
+          if (!document.hidden) volley(volleyCount);
+        }, 4200);
+      }
+      secretBtn.classList.add('auto');
+    } else {
+      if (autoVol){ clearInterval(autoVol); autoVol = null; }
+      secretBtn.classList.remove('auto');
+    }
+    savePrefs();
+  }
+  autoBox.addEventListener('change', applyAuto);
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') closePanel();
+  });
+
+  /* 初始化：恢复偏好 */
+  loadPrefs();
+  syncCount(volleyCount);
+  if (autoBox.checked) applyAuto();
 })();
 </script>
 </body>
